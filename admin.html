@@ -585,15 +585,12 @@ td strong { color:#f2eddf; }
           </select>
         </div>
 
-        <div class="field">
-          <label for="pPrice">PRICE IN RUPEES *</label>
-          <input id="pPrice" type="number" min="1" step="1"
-            required placeholder="4500000">
-        </div>
-
-        <div class="field">
-          <label for="pPriceText">DISPLAY PRICE</label>
-          <input id="pPriceText" maxlength="60" placeholder="₹45 lakh">
+        <div class="field wide">
+          <label for="pPriceText">PRICE IN RUPEES *</label>
+          <input id="pPriceText" type="text" maxlength="80" required
+            placeholder="e.g. ₹45 Lakhs Onwards">
+          <small style="color:var(--muted)">You can enter amounts in numbers or words, such as 45 Lakhs Onwards or 1.2 Crore.</small>
+          <input id="pPrice" type="hidden">
         </div>
 
         <div class="field">
@@ -705,6 +702,19 @@ function money(value) {
   return Number.isFinite(Number(value))
     ? "₹" + Number(value).toLocaleString("en-IN")
     : "—";
+}
+
+// Convert the user's display price into a numeric rupee value for filters/sorting.
+function parsePriceToRupees(value) {
+  const text = String(value || "").toLowerCase().replace(/,/g, "").trim();
+  const match = text.match(/(?:₹\s*)?(\d+(?:\.\d+)?)\s*(crores?|cr|lakhs?|lacs?|lac|l|thousands?|k)?/i);
+  if (!match) return 0;
+  const amount = Number(match[1]);
+  const unit = (match[2] || "").toLowerCase();
+  const multiplier = /^(crore|crores|cr)$/.test(unit) ? 10000000
+    : /^(lakh|lakhs|lac|lacs|l)$/.test(unit) ? 100000
+    : /^(thousand|thousands|k)$/.test(unit) ? 1000 : 1;
+  return Math.round(amount * multiplier);
 }
 
 function dateFmt(value) {
@@ -1046,8 +1056,8 @@ function editProperty(id) {
   $("pLocation").value = property.location || "";
   $("pType").value = property.type || "Apartment";
   $("pStatus").value = property.status || "Available";
+  $("pPriceText").value = property.priceText || money(property.price);
   $("pPrice").value = property.price || "";
-  $("pPriceText").value = property.priceText || "";
   $("pBhk").value = property.bhk || "";
   $("pArea").value = property.area || "";
   $("pImage").value = property.image || "";
@@ -1070,7 +1080,7 @@ $("propertyForm").addEventListener("submit", async event => {
     location:$("pLocation").value,
     type:$("pType").value,
     status:$("pStatus").value,
-    price:Number($("pPrice").value),
+    price:parsePriceToRupees($("pPriceText").value),
     priceText:$("pPriceText").value.trim(),
     bhk:$("pBhk").value.trim(),
     area:$("pArea").value.trim(),
@@ -1078,6 +1088,12 @@ $("propertyForm").addEventListener("submit", async event => {
     description:$("pDescription").value.trim(),
     featured:$("pFeatured").checked
   };
+
+  if (!property.price || property.price < 1) {
+    $("propertyMessage").textContent = "Enter a valid price, such as 4500000, 45 Lakhs Onwards, or 1.2 Crore.";
+    $("propertyMessage").style.color = "#e39b91";
+    return;
+  }
 
   const button = $("savePropertyBtn");
   button.disabled = true;
