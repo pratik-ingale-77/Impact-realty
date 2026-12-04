@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const express = require("express");
@@ -7,15 +8,43 @@ const jwt = require("jsonwebtoken");
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "2mb" }));
 
 const PORT = process.env.PORT || 5000;
 
-// Database models
+// PROJECT MODEL
+const projectSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  location: { type: String, required: true },
+  status: {
+    type: String,
+    enum: ["Upcoming", "Under Construction", "Ready to Move", "Completed"],
+    default: "Under Construction"
+  },
+  description: String,
+  coverImage: String,
+  gallery: [String],
+  amenities: [{
+    name: { type: String, required: true },
+    description: String,
+    image: String
+  }]
+}, { timestamps: true });
+
+// PROPERTY / FLAT MODEL
 const propertySchema = new mongoose.Schema({
   title: { type: String, required: true },
+  projectId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Project",
+    default: null
+  },
   location: { type: String, required: true },
-  type: { type: String, enum: ["Apartment", "Commercial"], required: true },
+  type: {
+    type: String,
+    enum: ["Apartment", "Commercial"],
+    required: true
+  },
   status: {
     type: String,
     enum: ["Available", "Ready to Move", "Under Construction", "Sold"],
@@ -36,22 +65,29 @@ const enquirySchema = new mongoose.Schema({
   phone: { type: String, required: true },
   email: String,
   interest: String,
-  propertyId: { type: mongoose.Schema.Types.ObjectId, ref: "Property", default: null },
+  propertyId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Property",
+    default: null
+  },
   visitDate: String,
   callbackTime: String,
   message: String,
   status: { type: String, default: "New" }
 }, { timestamps: true });
 
+const Project = mongoose.model("Project", projectSchema);
 const Property = mongoose.model("Property", propertySchema);
 const Enquiry = mongoose.model("Enquiry", enquirySchema);
 
-// Admin login uses credentials stored in .env
+// ADMIN AUTHENTICATION
 function adminOnly(req, res, next) {
   const auth = req.headers.authorization || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
 
-  if (!token) return res.status(401).json({ message: "Admin login required" });
+  if (!token) {
+    return res.status(401).json({ message: "Admin login required" });
+  }
 
   try {
     req.admin = jwt.verify(token, process.env.JWT_SECRET);
@@ -61,12 +97,11 @@ function adminOnly(req, res, next) {
   }
 }
 
-// Basic check
 app.get("/", (req, res) => {
   res.json({ message: "Impact Realty API is running" });
 });
 
-// Admin login
+// ADMIN LOGIN
 app.post("/api/admin/login", (req, res) => {
   const { email, password } = req.body || {};
 
@@ -75,48 +110,196 @@ app.post("/api/admin/login", (req, res) => {
     !process.env.ADMIN_PASSWORD ||
     !process.env.JWT_SECRET
   ) {
-    return res.status(500).json({ message: "Admin environment settings are missing" });
+    return res.status(500).json({
+      message: "Admin environment settings are missing"
+    });
   }
 
-  if (email !== process.env.ADMIN_EMAIL || password !== process.env.ADMIN_PASSWORD) {
-    return res.status(401).json({ message: "Incorrect email or password" });
+  if (
+    email !== process.env.ADMIN_EMAIL ||
+    password !== process.env.ADMIN_PASSWORD
+  ) {
+    return res.status(401).json({
+      message: "Incorrect email or password"
+    });
   }
 
-  const token = jwt.sign({ role: "admin", email }, process.env.JWT_SECRET, {
-    expiresIn: "7d"
-  });
+  const token = jwt.sign(
+    { role: "admin", email },
+    process.env.JWT_SECRET,
+    { expiresIn: "7d" }
+  );
 
   res.json({ token, message: "Login successful" });
 });
 
-// Public: list properties
+// PUBLIC: ALL PROJECTS WITH FLAT COUNTS
+app.get("/api/projects", async (req, res) => {
+  try {
+    const projects = await Project.find()
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const counts = await Property.aggregate([
+      { $match: { projectId: { $ne: null } } },
+      {
+        $group: {
+          _id: "$projectId",
+          count: { $sum: 1 }
+        }
+      }
+    ]);
+
+    const countMap = new Map(
+      counts.map(item => [String(item._id), item.count])
+    );
+
+    res.json(projects.map(project => ({
+      ...project,
+      flatCount: countMap.get(String(project._id)) || 0
+    })));
+  } catch (error) {
+    res.status(500).json({ message: "Could not load projects" });
+  }
+});
+
+// PUBLIC: ONE PROJECT WITH ITS FLATS
+app.get("/api/projects/:id", async (req, res) => {
+  try {
+    const project = await Project.findById(req.params.id).lean();
+
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    const flats = await Property.find({
+      projectId: project._id
+    }).sort({ createdAt: -1 });
+
+    res.json({ ...project, flats });
+  } catch (error) {
+    res.status(400).json({ message: "Invalid project ID" });
+  }
+});
+
+// ADMIN: CREATE PROJECT
+app.post("/api/projects", adminOnly, async (req, res) => {
+  try {
+    const project = await Project.create({
+      name: req.body.name,
+      location: req.body.location,
+      status: req.body.status,
+      description: req.body.description,
+      coverImage: req.body.coverImage,
+      gallery: Array.isArray(req.body.gallery) ? req.body.gallery : [],
+      amenities: Array.isArray(req.body.amenities) ? req.body.amenities : []
+    });
+
+    res.status(201).json(project);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+});
+
+// ADMIN: UPDATE PROJECT
+app.put("/api/projects/:id", adminOnly, async (req, res) => {
+  try {
+    const project = await Project.findByIdAndUpdate(
+      req.params.id,
+      {
+        name: req.body.name,
+        location: req.body.location,
+        status: req.body.status,
+        description: req.body.description,
+        coverImage: req.body.coverImage,
+        gallery: Array.isArray(req.body.gallery) ? req.body.gallery : [],
+        amenities: Array.isArray(req.body.amenities) ? req.body.amenities : []
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    res.json(project);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+});
+
+// ADMIN: DELETE EMPTY PROJECT
+app.delete("/api/projects/:id", adminOnly, async (req, res) => {
+  try {
+    const hasFlats = await Property.exists({
+      projectId: req.params.id
+    });
+
+    if (hasFlats) {
+      return res.status(409).json({
+        message: "This project contains flats. Delete or move its flats first."
+      });
+    }
+
+    const project = await Project.findByIdAndDelete(req.params.id);
+
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    res.json({ message: "Project deleted" });
+  } catch (error) {
+    res.status(400).json({ message: "Invalid project ID" });
+  }
+});
+
+// PUBLIC: LIST PROPERTIES / FLATS
 app.get("/api/properties", async (req, res) => {
   try {
     const filter = {};
-    if (req.query.location) filter.location = new RegExp(`^${req.query.location}$`, "i");
+
+    if (req.query.projectId) {
+      filter.projectId = req.query.projectId;
+    }
+
+    if (req.query.location) {
+      filter.location = new RegExp(
+        `^${req.query.location}$`, "i"
+      );
+    }
+
     if (req.query.type) filter.type = req.query.type;
     if (req.query.status) filter.status = req.query.status;
-    if (req.query.maxPrice) filter.price = { $lte: Number(req.query.maxPrice) };
 
-    const properties = await Property.find(filter).sort({ featured: -1, createdAt: -1 });
+    if (req.query.maxPrice) {
+      filter.price = { $lte: Number(req.query.maxPrice) };
+    }
+
+    const properties = await Property.find(filter)
+      .sort({ featured: -1, createdAt: -1 });
+
     res.json(properties);
   } catch (error) {
     res.status(500).json({ message: "Could not load properties" });
   }
 });
 
-// Public: one property
+// PUBLIC: ONE PROPERTY
 app.get("/api/properties/:id", async (req, res) => {
   try {
     const property = await Property.findById(req.params.id);
-    if (!property) return res.status(404).json({ message: "Property not found" });
+
+    if (!property) {
+      return res.status(404).json({ message: "Property not found" });
+    }
+
     res.json(property);
   } catch {
     res.status(400).json({ message: "Invalid property ID" });
   }
 });
 
-// Admin: add property
+// ADMIN: ADD PROPERTY / FLAT
 app.post("/api/properties", adminOnly, async (req, res) => {
   try {
     const property = await Property.create(req.body);
@@ -126,36 +309,49 @@ app.post("/api/properties", adminOnly, async (req, res) => {
   }
 });
 
-// Admin: edit property
+// ADMIN: EDIT PROPERTY / FLAT
 app.put("/api/properties/:id", adminOnly, async (req, res) => {
   try {
     const property = await Property.findByIdAndUpdate(
-      req.params.id, req.body, { new: true, runValidators: true }
+      req.params.id,
+      req.body,
+      { new: true, runValidators: true }
     );
-    if (!property) return res.status(404).json({ message: "Property not found" });
+
+    if (!property) {
+      return res.status(404).json({ message: "Property not found" });
+    }
+
     res.json(property);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 });
 
-// Admin: delete property
+// ADMIN: DELETE PROPERTY / FLAT
 app.delete("/api/properties/:id", adminOnly, async (req, res) => {
   try {
     const property = await Property.findByIdAndDelete(req.params.id);
-    if (!property) return res.status(404).json({ message: "Property not found" });
+
+    if (!property) {
+      return res.status(404).json({ message: "Property not found" });
+    }
+
     res.json({ message: "Property deleted" });
   } catch {
     res.status(400).json({ message: "Invalid property ID" });
   }
 });
 
-// Public: send enquiry / site visit request
+// PUBLIC: SEND ENQUIRY
 app.post("/api/enquiries", async (req, res) => {
   try {
     const { name, phone } = req.body || {};
+
     if (!name || !phone) {
-      return res.status(400).json({ message: "Name and phone are required" });
+      return res.status(400).json({
+        message: "Name and phone are required"
+      });
     }
 
     const enquiry = await Enquiry.create({
@@ -169,13 +365,16 @@ app.post("/api/enquiries", async (req, res) => {
       message: req.body.message
     });
 
-    res.status(201).json({ message: "Enquiry received", enquiryId: enquiry._id });
+    res.status(201).json({
+      message: "Enquiry received",
+      enquiryId: enquiry._id
+    });
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 });
 
-// Admin: view enquiries
+// ADMIN: VIEW ENQUIRIES
 app.get("/api/enquiries", adminOnly, async (req, res) => {
   try {
     const enquiries = await Enquiry.find().sort({ createdAt: -1 });
@@ -185,7 +384,7 @@ app.get("/api/enquiries", adminOnly, async (req, res) => {
   }
 });
 
-// Admin: update enquiry status
+// ADMIN: UPDATE ENQUIRY
 app.patch("/api/enquiries/:id", adminOnly, async (req, res) => {
   try {
     const enquiry = await Enquiry.findByIdAndUpdate(
@@ -193,16 +392,21 @@ app.patch("/api/enquiries/:id", adminOnly, async (req, res) => {
       { status: req.body.status },
       { new: true, runValidators: true }
     );
-    if (!enquiry) return res.status(404).json({ message: "Enquiry not found" });
+
+    if (!enquiry) {
+      return res.status(404).json({ message: "Enquiry not found" });
+    }
+
     res.json(enquiry);
   } catch {
     res.status(400).json({ message: "Could not update enquiry" });
   }
 });
 
+// DATABASE CONNECTION
 async function start() {
   if (!process.env.MONGODB_URI) {
-    console.error("Missing MONGODB_URI in .env");
+    console.error("Missing MONGODB_URI in environment settings");
     process.exit(1);
   }
 
@@ -214,7 +418,8 @@ async function start() {
   });
 }
 
-start().catch((error) => {
+start().catch(error => {
   console.error("Backend could not start:", error.message);
   process.exit(1);
 });
+
