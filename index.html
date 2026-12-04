@@ -151,6 +151,23 @@ h1,h2,h3 {
 
 .nav a:hover { color:var(--gold2); }
 
+/* ADMIN PANEL LINK */
+
+.nav .admin-link {
+  color:var(--gold2);
+  border:1px solid var(--gold);
+  padding:9px 12px;
+  font-weight:700;
+  letter-spacing:.4px;
+  transition:.2s;
+  white-space:nowrap;
+}
+
+.nav .admin-link:hover {
+  background:var(--gold);
+  color:#17140d;
+}
+
 .menu {
   display:none;
   background:none;
@@ -689,6 +706,7 @@ h1,h2,h3 {
     <a href="#projects">Our approach</a>
     <a href="#about">About</a>
     <a href="#contact">Contact</a>
+    <a href="admin.html" class="admin-link">Admin Panel ↗</a>
 
     <select class="langselect" id="language" aria-label="Language">
       <option value="en">EN</option>
