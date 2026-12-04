@@ -3,23 +3,94 @@ const PROJECTS_API = "https://impact-realty-api.onrender.com";
 
 let websiteProjects = [];
 
-function projectEscape(value) {
+function escapeProjectHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   })[char]);
 }
 
-function projectImage(url) {
+function safeProjectImage(value) {
   try {
-    const parsed = new URL(url);
-    return ["http:","https:"].includes(parsed.protocol) ? parsed.href : "";
+    const url = new URL(value);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "";
   } catch {
     return "";
   }
+}
+
+function renderProjectGroups(projects) {
+  const host = document.getElementById("propertyCards");
+  if (!host) return;
+
+  if (!projects.length) {
+    host.innerHTML = `
+      <p class="muted">
+        No projects found. Please contact Impact Realty for upcoming projects.
+      </p>`;
+    return;
+  }
+
+  host.innerHTML = projects.map(project => {
+    const image = safeProjectImage(project.coverImage);
+
+    const imageStyle = image
+      ? `background-image:url("${escapeProjectHTML(image)}")`
+      : "background:linear-gradient(135deg,#302718,#11120f)";
+
+    const flatCount = Number(project.flatCount || 0);
+
+    return `
+      <article class="card">
+        <div class="photo" style="${imageStyle}">
+          <span class="tag">
+            ${escapeProjectHTML(project.status || "PROJECT")}
+          </span>
+        </div>
+
+        <div class="cardbody">
+          <div class="meta">
+            ${escapeProjectHTML(project.location || "Maharashtra")}
+            · IMPACT REALTY PROJECT
+          </div>
+
+          <h3>${escapeProjectHTML(project.name)}</h3>
+
+          <p class="muted" style="font-size:11px;margin:0 0 14px">
+            ${escapeProjectHTML(
+              project.description || "Explore this project and its available flats."
+            )}
+          </p>
+
+          <div class="cardfoot">
+            <span class="price">
+              ${flatCount} ${flatCount === 1 ? "Flat" : "Flats"}
+            </span>
+
+            <a class="linkbtn"
+               href="project.html?id=${encodeURIComponent(project._id)}">
+              View Project ↗
+            </a>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function filterProjects() {
+  const location =
+    document.getElementById("fLoc")?.value.trim().toLowerCase() || "";
+
+  const filtered = websiteProjects.filter(project => {
+    const projectLocation = String(project.location || "").toLowerCase();
+    return !location || projectLocation === location;
+  });
+
+  renderProjectGroups(filtered);
 }
 
 async function loadProjects() {
@@ -30,58 +101,31 @@ async function loadProjects() {
 
   try {
     const response = await fetch(`${PROJECTS_API}/api/projects`);
-    if (!response.ok) throw new Error("Could not load projects.");
 
-    websiteProjects = await response.json();
-    renderProjectGroups(websiteProjects);
+    if (!response.ok) {
+      throw new Error("Could not load projects.");
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+      throw new Error("Invalid project data.");
+    }
+
+    websiteProjects = data;
+    filterProjects();
+
+    const note = document.getElementById("propertyNote");
+    if (note) {
+      note.textContent =
+        "Explore our projects and discover their available flats and facilities.";
+    }
   } catch (error) {
-    host.innerHTML = '<p class="muted">Projects are temporarily unavailable. Please try again later.</p>';
+    host.innerHTML = `
+      <p class="muted">
+        Projects are temporarily unavailable. Please try again later.
+      </p>`;
   }
-}
-
-function renderProjectGroups(projects) {
-  const host = document.getElementById("propertyCards");
-  if (!host) return;
-
-  if (!projects.length) {
-    host.innerHTML = '<p class="muted">New projects will be listed here soon. Contact our team for details.</p>';
-    return;
-  }
-
-  host.innerHTML = projects.map(project => {
-    const image = projectImage(project.coverImage);
-    const background = image
-      ? `background-image:url('${projectEscape(image)}')`
-      : "background:linear-gradient(135deg,#302718,#11120f)";
-
-    return `
-      <article class="card">
-        <div class="photo" style="${background}">
-          <span class="tag">${projectEscape(project.status || "PROJECT")}</span>
-        </div>
-        <div class="cardbody">
-          <div class="meta">${projectEscape(project.location || "MAHARASHTRA")} · RESIDENTIAL PROJECT</div>
-          <h3>${projectEscape(project.name)}</h3>
-          <p class="muted" style="font-size:11px;margin:0 0 14px">
-            ${projectEscape(project.description || "Explore this project and its available flats.")}
-          </p>
-          <div class="cardfoot">
-            <span class="price">${Number(project.flatCount || 0)} Flats</span>
-            <a class="linkbtn" href="project.html?id=${encodeURIComponent(project._id)}">View Project ↗</a>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join("");
-}
-
-function filterProjects() {
-  const location = document.getElementById("fLoc")?.value || "";
-  const filtered = websiteProjects.filter(project =>
-    !location || project.location === location
-  );
-
-  renderProjectGroups(filtered);
 }
 
 document.addEventListener("DOMContentLoaded", loadProjects);
