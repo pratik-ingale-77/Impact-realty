@@ -138,11 +138,19 @@ async function loadProject() {
       $("hero").style.setProperty("--cover", "linear-gradient(135deg,#302718,#11120f)");
     }
 
-    const gallery = (project.gallery || []).map(safeUrl).filter(Boolean);
-    if (cover && !gallery.includes(cover)) gallery.unshift(cover);
+    const galleryItems = (project.gallery || []).map(item => ({
+      name: typeof item === "string" ? "" : (item.name || ""),
+      url: safeUrl(typeof item === "string" ? item : item.url)
+    })).filter(item => item.url);
+    if (cover && !galleryItems.some(item => item.url === cover)) {
+      galleryItems.unshift({name:"Project cover", url:cover});
+    }
 
-    $("gallery").innerHTML = gallery.length
-      ? gallery.map(url => `<img src="${esc(url)}" alt="${esc(project.name)} project photo" loading="lazy">`).join("")
+    $("gallery").innerHTML = galleryItems.length
+      ? galleryItems.map(item => `<figure style="margin:0">
+          <img src="${esc(item.url)}" alt="${esc(item.name || project.name + " project photo")}" loading="lazy">
+          ${item.name ? `<figcaption class="muted" style="padding:6px 2px">${esc(item.name)}</figcaption>` : ""}
+        </figure>`).join("")
       : '<div class="empty">Project photos will be added soon.</div>';
 
     const amenities = project.amenities || [];
