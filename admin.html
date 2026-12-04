@@ -604,11 +604,9 @@ td strong { color:#f2eddf; }
           <input id="pArea" maxlength="40" placeholder="780 sq. ft.">
         </div>
 
-        <input id="pImage" type="hidden">
         <div class="field wide">
-          <label for="pImageFile">UPLOAD PROPERTY IMAGE FROM YOUR DEVICE</label>
-          <input id="pImageFile" type="file" accept="image/*">
-          <small style="color:var(--muted)">Choose an image (maximum 10 MB). It will upload and fill the image URL automatically.</small>
+          <label for="pImage">PROPERTY IMAGE URL</label>
+          <input id="pImage" type="url" placeholder="https://...">
         </div>
 
         <div class="field wide">
@@ -644,44 +642,6 @@ const $ = id => document.getElementById(id);
 let adminToken = sessionStorage.getItem("impact_realty_admin_token") || "";
 let properties = [];
 let enquiries = [];
-
-async function uploadPropertyImage(file) {
-  if (!file || !file.type.startsWith("image/")) throw new Error("Please choose a valid image file.");
-  if (file.size > 10 * 1024 * 1024) throw new Error("Image must be 10 MB or smaller.");
-
-  const signed = await request("/api/admin/cloudinary-signature");
-  const form = new FormData();
-  form.append("file", file);
-  form.append("api_key", signed.apiKey);
-  form.append("timestamp", String(signed.timestamp));
-  form.append("folder", signed.folder);
-  form.append("signature", signed.signature);
-
-  const response = await fetch(
-    "https://api.cloudinary.com/v1_1/" + encodeURIComponent(signed.cloudName) + "/image/upload",
-    {method:"POST", body:form}
-  );
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok || !result.secure_url) {
-    throw new Error(result.error?.message || "Image upload failed.");
-  }
-  return result.secure_url;
-}
-
-$("pImageFile").addEventListener("change", async () => {
-  const file = $("pImageFile").files[0];
-  if (!file) return;
-  $("propertyMessage").textContent = "Uploading property image…";
-  $("propertyMessage").style.color = "var(--muted)";
-  try {
-    $("pImage").value = await uploadPropertyImage(file);
-    $("propertyMessage").textContent = "Image uploaded. Save the property to keep the image.";
-    $("propertyMessage").style.color = "var(--gold-light)";
-  } catch (error) {
-    $("propertyMessage").textContent = error.message;
-    $("propertyMessage").style.color = "#e39b91";
-  }
-});
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -1032,7 +992,6 @@ $("enquiryFilter").addEventListener("change", renderEnquiries);
 function openAddProperty() {
   $("propertyForm").reset();
   $("propertyId").value = "";
-  $("pImageFile").value = "";
   $("modalTitle").textContent = "Add property";
   $("propertyMessage").textContent = "";
   $("propertyModal").classList.add("show");
@@ -1056,7 +1015,6 @@ function editProperty(id) {
   $("pBhk").value = property.bhk || "";
   $("pArea").value = property.area || "";
   $("pImage").value = property.image || "";
-  $("pImageFile").value = "";
   $("pDescription").value = property.description || "";
   $("pFeatured").checked = Boolean(property.featured);
 
