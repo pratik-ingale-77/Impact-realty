@@ -260,10 +260,10 @@ $("galleryFiles").onchange = async () => {
   try {
     for (const file of files) {
       const url = await uploadImage(file);
-      const name = file.name.replace(/\\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "Project photo";
+      const name = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "Project photo";
       uploadedGallery.push({name, url});
       const line = name + " | " + url;
-      $("gallery").value += ($("gallery").value.trim() ? "\\n" : "") + line;
+      $("gallery").value += ($("gallery").value.trim() ? "\n" : "") + line;
     }
     status("projectStatusMessage", "Gallery uploads complete. Save the project to keep them.");
   } catch (error) { status("projectStatusMessage", error.message); }
@@ -470,7 +470,7 @@ function editProject(id) {
   $("projectStatus").value = project.status || "Under Construction";
   $("coverImage").value = project.coverImage || "";
   $("projectDescription").value = project.description || "";
-  $("gallery").value = (project.gallery || []).join("\n");
+  $("gallery").value = (project.gallery || []).map(item => typeof item === "string" ? item : `${item.name || "Project photo"} | ${item.url || ""}`).join("\n");
   $("amenities").innerHTML = "";
   (project.amenities || []).forEach(addAmenity);
 
