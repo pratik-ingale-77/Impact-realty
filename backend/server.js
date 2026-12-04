@@ -5,6 +5,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 
 const app = express();
 app.use(cors());
@@ -131,6 +132,34 @@ app.post("/api/admin/login", (req, res) => {
   );
 
   res.json({ token, message: "Login successful" });
+});
+
+// ADMIN: CREATE A SHORT-LIVED SIGNED CLOUDINARY UPLOAD
+app.get("/api/admin/cloudinary-signature", adminOnly, (req, res) => {
+  const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = process.env;
+
+  if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
+    return res.status(503).json({
+      message: "Image uploads are not configured on the server yet. Add the Cloudinary environment variables in Render."
+    });
+  }
+
+  const timestamp = Math.floor(Date.now() / 1000);
+  const folder = "impact-realty";
+  const paramsToSign = `folder=${folder}&timestamp=${timestamp}`;
+  const signature = crypto
+    .createHash("sha1")
+    .update(paramsToSign + CLOUDINARY_API_SECRET)
+    .digest("hex");
+
+  res.set("Cache-Control", "no-store");
+  res.json({
+    cloudName: CLOUDINARY_CLOUD_NAME,
+    apiKey: CLOUDINARY_API_KEY,
+    timestamp,
+    folder,
+    signature
+  });
 });
 
 // PUBLIC: ALL PROJECTS WITH FLAT COUNTS

@@ -645,31 +645,25 @@ let adminToken = sessionStorage.getItem("impact_realty_admin_token") || "";
 let properties = [];
 let enquiries = [];
 
-// Preserve previously saved upload settings when the old setup panel is removed.
-const savedCloudName = localStorage.getItem("impact_property_cloud_name") ||
-  sessionStorage.getItem("impact_property_cloud_name") || "";
-const savedUploadPreset = localStorage.getItem("impact_property_upload_preset") ||
-  sessionStorage.getItem("impact_property_upload_preset") || "";
-if (savedCloudName) localStorage.setItem("impact_property_cloud_name", savedCloudName);
-if (savedUploadPreset) localStorage.setItem("impact_property_upload_preset", savedUploadPreset);
-
 async function uploadPropertyImage(file) {
-  const cloudName = localStorage.getItem("impact_property_cloud_name") || "";
-  const preset = localStorage.getItem("impact_property_upload_preset") || "";
-  if (!cloudName || !preset) throw new Error("Image upload is not configured on this browser. Your previous Cloudinary settings must be saved before using device upload.");
   if (!file || !file.type.startsWith("image/")) throw new Error("Please choose a valid image file.");
   if (file.size > 10 * 1024 * 1024) throw new Error("Image must be 10 MB or smaller.");
 
+  const signed = await request("/api/admin/cloudinary-signature");
   const form = new FormData();
   form.append("file", file);
-  form.append("upload_preset", preset);
-  const response = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(cloudName) + "/image/upload", {
-    method:"POST",
-    body:form
-  });
+  form.append("api_key", signed.apiKey);
+  form.append("timestamp", String(signed.timestamp));
+  form.append("folder", signed.folder);
+  form.append("signature", signed.signature);
+
+  const response = await fetch(
+    "https://api.cloudinary.com/v1_1/" + encodeURIComponent(signed.cloudName) + "/image/upload",
+    {method:"POST", body:form}
+  );
   const result = await response.json().catch(() => ({}));
   if (!response.ok || !result.secure_url) {
-    throw new Error(result.error?.message || "Image upload failed. Check your Cloudinary settings.");
+    throw new Error(result.error?.message || "Image upload failed.");
   }
   return result.secure_url;
 }
