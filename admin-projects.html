@@ -387,7 +387,14 @@ $("projectForm").onsubmit = async event => {
     status:$("projectStatus").value,
     coverImage:$("coverImage").value.trim(),
     description:$("projectDescription").value.trim(),
-    gallery:$("gallery").value.split("\n").map(x => x.trim()).filter(Boolean),
+    gallery:$("gallery").value.split("\n").map(line => {
+      const value = line.trim();
+      if (!value) return null;
+      const separator = value.indexOf(" | ");
+      return separator > 0
+        ? {name:value.slice(0, separator).trim(), url:value.slice(separator + 3).trim()}
+        : value;
+    }).filter(Boolean),
     amenities:readAmenities()
   };
 
