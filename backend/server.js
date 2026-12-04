@@ -23,7 +23,7 @@ const projectSchema = new mongoose.Schema({
   },
   description: String,
   coverImage: String,
-  gallery: [String],
+  gallery: [mongoose.Schema.Types.Mixed],
   amenities: [{
     name: { type: String, required: true },
     description: String,
