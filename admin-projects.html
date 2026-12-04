@@ -1,0 +1,497 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Impact Realty | Projects Manager</title>
+<style>
+:root{--bg:#090a09;--panel:#151610;--gold:#c9a45e;--light:#e7ca8a;--text:#eee9de;--muted:#aaa69b;--line:#39362b;--red:#e39b91}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.wrap{width:min(1100px,92%);margin:30px auto}
+header{padding:18px 4%;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+h1,h2{font-family:Georgia,serif;font-weight:500}
+h1{font-size:34px}
+h2{font-size:24px}
+.gold{color:var(--light)}
+.panel{background:var(--panel);border:1px solid var(--line);padding:22px;margin:18px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}
+.wide{grid-column:1/-1}
+label{display:block;color:var(--light);font-size:10px;letter-spacing:1px;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;background:#090a09;color:white;border:1px solid var(--line);margin-bottom:8px}
+.btn{padding:11px 16px;background:var(--gold);border:1px solid var(--gold);color:#17140d;font-weight:bold;font-size:12px}
+.btn.ghost{background:transparent;color:var(--light)}
+.btn.red{background:transparent;color:var(--red);border-color:#78433e}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.project{padding:14px;border:1px solid var(--line);margin:10px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.project strong{color:var(--light)}
+.muted{color:var(--muted);font-size:12px;line-height:1.7}
+.status{font-size:12px;min-height:18px;color:var(--light)}
+.amenity{border:1px solid var(--line);padding:12px;margin:10px 0}
+.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;min-width:560px}
+td,th{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);font-size:12px}
+th{color:var(--light);font-size:10px}
+.table{overflow:auto}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.project{align-items:flex-start;flex-direction:column}.wrap{width:94%}.panel{padding:14px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div><strong>IMPACT <span class="gold">REALTY</span></strong><div class="muted">PROJECT MANAGEMENT</div></div>
+  <div class="row">
+    <a class="btn ghost" href="index.html">Website</a>
+    <button class="btn ghost hidden" id="logout">Log out</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="loginPanel" class="panel">
+  <h1>Admin <span class="gold">Login</span></h1>
+  <p class="muted">Use the same admin email and password configured in Render.</p>
+  <label>EMAIL</label>
+  <input id="email" type="email" autocomplete="username">
+  <label>PASSWORD</label>
+  <input id="password" type="password" autocomplete="current-password">
+  <button class="btn" id="login">Sign in</button>
+  <p class="status" id="loginStatus"></p>
+</section>
+
+<div id="dashboard" class="hidden">
+
+  <section class="panel">
+    <h1>Projects <span class="gold">Manager</span></h1>
+    <p class="muted">Create a project first. You can add flats and amenities to it afterwards.</p>
+  </section>
+
+  <section class="panel">
+    <h2 id="projectFormTitle">Create a project</h2>
+    <form id="projectForm">
+      <input type="hidden" id="projectId">
+      <div class="grid">
+        <div>
+          <label>PROJECT NAME *</label>
+          <input id="projectName" required placeholder="Tulsi One">
+        </div>
+        <div>
+          <label>LOCATION *</label>
+          <select id="projectLocation" required>
+            <option value="">Choose location</option>
+            <option>Badlapur</option>
+            <option>Ambernath</option>
+          </select>
+        </div>
+        <div>
+          <label>PROJECT STATUS</label>
+          <select id="projectStatus">
+            <option>Upcoming</option>
+            <option selected>Under Construction</option>
+            <option>Ready to Move</option>
+            <option>Completed</option>
+          </select>
+        </div>
+        <div>
+          <label>COVER IMAGE URL</label>
+          <input id="coverImage" type="url" placeholder="https://...">
+        </div>
+        <div class="wide">
+          <label>PROJECT DESCRIPTION</label>
+          <textarea id="projectDescription" rows="3" placeholder="Describe the project..."></textarea>
+        </div>
+        <div class="wide">
+          <label>GALLERY IMAGE URLS (ONE URL PER LINE)</label>
+          <textarea id="gallery" rows="3" placeholder="https://image1.jpg&#10;https://image2.jpg"></textarea>
+        </div>
+      </div>
+
+      <h2>Amenities & Facilities</h2>
+      <p class="muted">Add the lobby, gym, indoor games, garden, swimming pool and other facilities. Each amenity can have its own image.</p>
+      <div id="amenities"></div>
+      <button type="button" class="btn ghost" id="addAmenity">＋ Add amenity</button>
+
+      <p class="status" id="projectStatusMessage"></p>
+      <div class="row">
+        <button class="btn" id="saveProject">Save project</button>
+        <button type="button" class="btn ghost" id="cancelProject">Clear form</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Your Projects</h2>
+    <div id="projectList" class="muted">Loading projects...</div>
+  </section>
+
+  <section class="panel" id="flatPanel">
+    <h2>Add Flats to a Project</h2>
+    <p class="muted">Choose a project, then add its individual flats or commercial units.</p>
+
+    <label>SELECT PROJECT *</label>
+    <select id="flatProject">
+      <option value="">Select a project</option>
+    </select>
+
+    <form id="flatForm">
+      <div class="grid">
+        <div>
+          <label>FLAT / UNIT TITLE *</label>
+          <input id="flatTitle" required placeholder="Flat 101 - 2 BHK">
+        </div>
+        <div>
+          <label>PROPERTY TYPE</label>
+          <select id="flatType">
+            <option>Apartment</option>
+            <option>Commercial</option>
+          </select>
+        </div>
+        <div>
+          <label>FLAT STATUS</label>
+          <select id="flatStatus">
+            <option>Available</option>
+            <option>Ready to Move</option>
+            <option>Under Construction</option>
+            <option>Sold</option>
+          </select>
+        </div>
+        <div>
+          <label>PRICE IN RUPEES *</label>
+          <input id="flatPrice" type="number" min="1" required placeholder="4500000">
+        </div>
+        <div>
+          <label>DISPLAY PRICE</label>
+          <input id="flatPriceText" placeholder="₹45 lakh">
+        </div>
+        <div>
+          <label>BHK / UNIT</label>
+          <input id="flatBhk" placeholder="2 BHK">
+        </div>
+        <div>
+          <label>AREA</label>
+          <input id="flatArea" placeholder="780 sq. ft.">
+        </div>
+        <div>
+          <label>FLAT IMAGE URL</label>
+          <input id="flatImage" type="url" placeholder="https://...">
+        </div>
+        <div class="wide">
+          <label>DESCRIPTION</label>
+          <textarea id="flatDescription" rows="3" placeholder="Flat details..."></textarea>
+        </div>
+      </div>
+      <button class="btn" id="saveFlat">＋ Add flat to project</button>
+      <p class="status" id="flatStatusMessage"></p>
+    </form>
+
+    <h2>Flats in Selected Project</h2>
+    <div id="flatList" class="muted">Select a project to view its flats.</div>
+  </section>
+</div>
+</main>
+
+<script>
+const API = "https://impact-realty-api.onrender.com";
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem("impact_realty_admin_token") || "";
+let projects = [];
+
+async function request(path, options = {}) {
+  const headers = {...(options.headers || {})};
+  if (token) headers.Authorization = "Bearer " + token;
+  if (options.body) headers["Content-Type"] = "application/json";
+
+  const response = await fetch(API + path, {...options, headers});
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) throw new Error(data.message || "Request failed");
+  return data;
+}
+
+function status(id, message) {
+  $(id).textContent = message;
+}
+
+function showDashboard() {
+  $("loginPanel").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("logout").classList.remove("hidden");
+  loadProjects();
+}
+
+$("login").onclick = async () => {
+  status("loginStatus", "Signing in...");
+  try {
+    const result = await request("/api/admin/login", {
+      method:"POST",
+      body:JSON.stringify({
+        email:$("email").value.trim(),
+        password:$("password").value
+      })
+    });
+    token = result.token;
+    sessionStorage.setItem("impact_realty_admin_token", token);
+    $("password").value = "";
+    showDashboard();
+  } catch (error) {
+    status("loginStatus", error.message);
+  }
+};
+
+$("logout").onclick = () => {
+  token = "";
+  sessionStorage.removeItem("impact_realty_admin_token");
+  location.reload();
+};
+
+function addAmenity(data = {}) {
+  const item = document.createElement("div");
+  item.className = "amenity";
+  item.innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <strong class="gold">AMENITY</strong>
+      <button type="button" class="btn red remove">Remove</button>
+    </div>
+    <label>AMENITY NAME *</label>
+    <input class="aName" required placeholder="Gymnasium" value="${esc(data.name || "")}">
+    <label>DESCRIPTION</label>
+    <textarea class="aDescription" rows="2" placeholder="Describe this facility...">${esc(data.description || "")}</textarea>
+    <label>AMENITY IMAGE URL</label>
+    <input class="aImage" type="url" placeholder="https://..." value="${esc(data.image || "")}">
+  `;
+  item.querySelector(".remove").onclick = () => item.remove();
+  $("amenities").appendChild(item);
+}
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+$("addAmenity").onclick = () => addAmenity();
+
+function resetProjectForm() {
+  $("projectForm").reset();
+  $("projectId").value = "";
+  $("amenities").innerHTML = "";
+  $("projectFormTitle").textContent = "Create a project";
+  $("saveProject").textContent = "Save project";
+  status("projectStatusMessage", "");
+}
+
+$("cancelProject").onclick = resetProjectForm;
+
+function readAmenities() {
+  return [...document.querySelectorAll("#amenities .amenity")].map(item => ({
+    name:item.querySelector(".aName").value.trim(),
+    description:item.querySelector(".aDescription").value.trim(),
+    image:item.querySelector(".aImage").value.trim()
+  })).filter(item => item.name);
+}
+
+$("projectForm").onsubmit = async event => {
+  event.preventDefault();
+
+  const id = $("projectId").value;
+  const payload = {
+    name:$("projectName").value.trim(),
+    location:$("projectLocation").value,
+    status:$("projectStatus").value,
+    coverImage:$("coverImage").value.trim(),
+    description:$("projectDescription").value.trim(),
+    gallery:$("gallery").value.split("\n").map(x => x.trim()).filter(Boolean),
+    amenities:readAmenities()
+  };
+
+  $("saveProject").disabled = true;
+  status("projectStatusMessage", "Saving project...");
+
+  try {
+    await request(id ? `/api/projects/${id}` : "/api/projects", {
+      method:id ? "PUT" : "POST",
+      body:JSON.stringify(payload)
+    });
+    resetProjectForm();
+    await loadProjects();
+    status("projectStatusMessage", "Project saved successfully.");
+  } catch (error) {
+    status("projectStatusMessage", error.message);
+  } finally {
+    $("saveProject").disabled = false;
+  }
+};
+
+async function loadProjects() {
+  try {
+    projects = await request("/api/projects");
+    renderProjects();
+    fillProjectSelect();
+  } catch (error) {
+    $("projectList").textContent = error.message;
+  }
+}
+
+function renderProjects() {
+  if (!projects.length) {
+    $("projectList").textContent = "No projects created yet.";
+    return;
+  }
+
+  $("projectList").innerHTML = projects.map(project => `
+    <div class="project">
+      <div>
+        <strong>${esc(project.name)}</strong>
+        <div class="muted">${esc(project.location)} · ${esc(project.status)} · ${project.flatCount || 0} flats</div>
+      </div>
+      <div class="row">
+        <button class="btn ghost" onclick="editProject('${project._id}')">Edit</button>
+        <button class="btn ghost" onclick="selectProject('${project._id}')">Manage flats</button>
+        <button class="btn red" onclick="deleteProject('${project._id}')">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function fillProjectSelect() {
+  const previous = $("flatProject").value;
+  $("flatProject").innerHTML =
+    '<option value="">Select a project</option>' +
+    projects.map(project =>
+      `<option value="${project._id}">${esc(project.name)} — ${esc(project.location)}</option>`
+    ).join("");
+
+  if (projects.some(p => p._id === previous)) {
+    $("flatProject").value = previous;
+  }
+}
+
+function editProject(id) {
+  const project = projects.find(p => p._id === id);
+  if (!project) return;
+
+  $("projectId").value = project._id;
+  $("projectName").value = project.name || "";
+  $("projectLocation").value = project.location || "";
+  $("projectStatus").value = project.status || "Under Construction";
+  $("coverImage").value = project.coverImage || "";
+  $("projectDescription").value = project.description || "";
+  $("gallery").value = (project.gallery || []).join("\n");
+  $("amenities").innerHTML = "";
+  (project.amenities || []).forEach(addAmenity);
+
+  $("projectFormTitle").textContent = "Edit project";
+  $("saveProject").textContent = "Update project";
+  $("projectForm").scrollIntoView({behavior:"smooth"});
+}
+
+function selectProject(id) {
+  $("flatProject").value = id;
+  loadFlats();
+  $("flatPanel").scrollIntoView({behavior:"smooth"});
+}
+
+async function deleteProject(id) {
+  const project = projects.find(p => p._id === id);
+  if (!project || !confirm(`Delete project "${project.name}"?`)) return;
+
+  try {
+    await request(`/api/projects/${id}`, {method:"DELETE"});
+    await loadProjects();
+    $("flatList").textContent = "Select a project to view its flats.";
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+$("flatProject").onchange = loadFlats;
+
+async function loadFlats() {
+  const id = $("flatProject").value;
+  if (!id) {
+    $("flatList").textContent = "Select a project to view its flats.";
+    return;
+  }
+
+  $("flatList").textContent = "Loading flats...";
+  try {
+    const project = await request(`/api/projects/${id}`);
+    const flats = project.flats || [];
+
+    if (!flats.length) {
+      $("flatList").textContent = "No flats added to this project yet.";
+      return;
+    }
+
+    $("flatList").innerHTML = `
+      <div class="table">
+        <table>
+          <thead><tr><th>FLAT</th><th>BHK</th><th>PRICE</th><th>STATUS</th></tr></thead>
+          <tbody>${flats.map(flat => `
+            <tr>
+              <td>${esc(flat.title)}</td>
+              <td>${esc(flat.bhk || "—")}</td>
+              <td>${esc(flat.priceText || ("₹" + Number(flat.price).toLocaleString("en-IN")))}</td>
+              <td>${esc(flat.status)}</td>
+            </tr>
+          `).join("")}</tbody>
+        </table>
+      </div>`;
+  } catch (error) {
+    $("flatList").textContent = error.message;
+  }
+}
+
+$("flatForm").onsubmit = async event => {
+  event.preventDefault();
+
+  const projectId = $("flatProject").value;
+  if (!projectId) {
+    status("flatStatusMessage", "Select a project first.");
+    return;
+  }
+
+  const project = projects.find(p => p._id === projectId);
+  if (!project) return;
+
+  const payload = {
+    projectId,
+    title:$("flatTitle").value.trim(),
+    location:project.location,
+    type:$("flatType").value,
+    status:$("flatStatus").value,
+    price:Number($("flatPrice").value),
+    priceText:$("flatPriceText").value.trim(),
+    bhk:$("flatBhk").value.trim(),
+    area:$("flatArea").value.trim(),
+    image:$("flatImage").value.trim(),
+    description:$("flatDescription").value.trim(),
+    featured:false
+  };
+
+  $("saveFlat").disabled = true;
+  status("flatStatusMessage", "Saving flat...");
+
+  try {
+    await request("/api/properties", {
+      method:"POST",
+      body:JSON.stringify(payload)
+    });
+    $("flatForm").reset();
+    status("flatStatusMessage", "Flat added successfully.");
+    await loadProjects();
+    await loadFlats();
+  } catch (error) {
+    status("flatStatusMessage", error.message);
+  } finally {
+    $("saveFlat").disabled = false;
+  }
+};
+
+if (token) showDashboard();
+</script>
+</body>
+</html>
