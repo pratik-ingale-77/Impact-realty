@@ -3,1185 +3,1105 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Impact Realty — Your Property. Our Impact. Discover residential and commercial projects in Badlapur and Ambernath.">
-<meta name="theme-color" content="#080909">
-<title>Impact Realty | Your Property. Our Impact.</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impact Realty | Admin Dashboard</title>
 <style>
 :root {
   --bg:#090a09;
-  --panel:#131512;
+  --panel:#151610;
   --gold:#c9a45e;
-  --gold2:#e7ca8a;
-  --cream:#eee9de;
+  --gold-light:#e7ca8a;
+  --text:#eee9de;
   --muted:#aaa69b;
-  --line:#343329;
+  --line:#39362b;
+  --red:#e39b91;
 }
-
 * { box-sizing:border-box; }
-
-html { scroll-behavior:smooth; }
-
 body {
   margin:0;
   background:var(--bg);
-  color:var(--cream);
-  font-family:"DM Sans",sans-serif;
+  color:var(--text);
+  font-family:Arial,sans-serif;
 }
-
-a {
-  color:inherit;
-  text-decoration:none;
-}
-
-button,input,select,textarea {
-  font:inherit;
-}
-
+button,input,select,textarea { font:inherit; }
 button { cursor:pointer; }
-
-h1,h2,h3 {
-  font-family:"Playfair Display",serif;
-  font-weight:500;
-}
-
-.wrap {
-  width:min(1160px,88%);
-  margin:auto;
-}
-
-.eyebrow {
-  color:var(--gold);
-  font-size:10px;
-  letter-spacing:2.6px;
-  font-weight:700;
-  text-transform:uppercase;
-}
-
-.muted {
-  color:var(--muted);
-  line-height:1.8;
-}
-
-.btn {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:18px;
-  padding:14px 19px;
-  border:1px solid var(--gold);
-  background:var(--gold);
-  color:#17140d;
-  font-size:11px;
-  font-weight:700;
-  letter-spacing:.5px;
-}
-
-.btn:hover { background:var(--gold2); }
-
-.btn.ghost {
-  background:transparent;
-  color:var(--gold2);
-}
-
-.btn.dark {
-  background:#171812;
-  color:var(--gold2);
-  border-color:#171812;
-}
-
-/* NAVIGATION */
-
-.topbar {
-  height:82px;
+.hidden { display:none!important; }
+.gold { color:var(--gold-light); }
+.top {
+  height:70px;
+  padding:0 4%;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  padding:0 6%;
-  border-bottom:1px solid #28291f;
-  background:#090a09;
+  border-bottom:1px solid var(--line);
   position:sticky;
   top:0;
-  z-index:30;
+  background:#090a09;
+  z-index:5;
 }
-
 .brand {
   display:flex;
   align-items:center;
-  gap:12px;
+  gap:11px;
 }
-
-.mark {
-  width:42px;
-  height:42px;
+.logo {
+  width:39px;
+  height:39px;
   border:1px solid var(--gold);
   display:grid;
   place-items:center;
-  color:var(--gold2);
-  font:italic 22px Georgia;
+  color:var(--gold-light);
+  font:italic 21px Georgia;
 }
-
-.brand strong {
-  font-size:14px;
-  letter-spacing:3px;
-}
-
-.brand strong span { color:var(--gold); }
-
+.brand b { font-size:12px; letter-spacing:2px; }
 .brand small {
   display:block;
-  color:#989487;
   font-size:8px;
-  letter-spacing:1.4px;
+  color:var(--muted);
+  letter-spacing:1.5px;
   margin-top:4px;
 }
-
-.nav {
-  display:flex;
-  align-items:center;
-  gap:25px;
-  font-size:11px;
-  color:#d4d0c5;
-}
-
-.nav a:hover { color:var(--gold2); }
-
-/* ADMIN PANEL LINK */
-
-.nav .admin-link {
-  color:var(--gold2);
+.btn {
+  background:var(--gold);
   border:1px solid var(--gold);
-  padding:9px 12px;
-  font-weight:700;
-  letter-spacing:.4px;
-  transition:.2s;
-  white-space:nowrap;
-}
-
-.nav .admin-link:hover {
-  background:var(--gold);
   color:#17140d;
-}
-
-.menu {
-  display:none;
-  background:none;
-  border:0;
-  color:var(--gold);
-  font-size:25px;
-}
-
-.langselect {
-  background:transparent;
-  color:#e6d7b8;
-  border:1px solid #67542f;
-  padding:8px;
-  font-size:10px;
-}
-
-/* HERO */
-
-.hero {
-  min-height:650px;
-  display:flex;
-  align-items:center;
-  position:relative;
-  overflow:hidden;
-  background:
-    linear-gradient(90deg,#080909 0%,#080909df 40%,#08090933 100%),
-    url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=85')
-    center/cover;
-}
-
-.hero:after {
-  content:"";
-  position:absolute;
-  inset:auto 0 0;
-  height:130px;
-  background:linear-gradient(transparent,var(--bg));
-}
-
-.hero-content {
-  position:relative;
-  z-index:1;
-  padding:90px 0;
-  max-width:620px;
-}
-
-.hero h1 {
-  font-size:clamp(52px,7vw,88px);
-  line-height:.99;
-  letter-spacing:-2px;
-  margin:23px 0;
-}
-
-.hero h1 em,h2 em {
-  color:var(--gold2);
-  font-weight:500;
-}
-
-.hero p {
-  max-width:440px;
-  color:#c2beb3;
-  line-height:1.9;
-  font-size:14px;
-}
-
-.actions {
-  display:flex;
-  gap:25px;
-  align-items:center;
-  margin-top:30px;
-}
-
-.underlink {
+  padding:10px 15px;
   font-size:11px;
-  border-bottom:1px solid var(--gold);
-  padding-bottom:6px;
-}
-
-.hero-stamp {
-  position:absolute;
-  right:7%;
-  bottom:100px;
-  z-index:2;
-  border:1px solid #c9a45e88;
-  padding:18px 22px;
-  color:#e5d4aa;
-  font-size:9px;
-  letter-spacing:2px;
-}
-
-/* SECTIONS */
-
-.section { padding:90px 0; }
-
-.section-head {
-  display:flex;
-  justify-content:space-between;
-  align-items:end;
-  margin-bottom:32px;
-}
-
-.section h2 {
-  font-size:clamp(36px,5vw,55px);
-  line-height:1.1;
-  margin:12px 0;
-}
-
-/* PROJECT SEARCH */
-
-.searchband {
-  background:#eae5da;
-  color:#181912;
-  padding:38px 0;
-}
-
-.searchgrid {
-  display:grid;
-  grid-template-columns:1fr auto;
-  gap:15px;
-  align-items:end;
-}
-
-.field {
-  display:grid;
-  gap:8px;
-  font-size:10px;
-  color:#6b665c;
-}
-
-.field input,
-.field select,
-.field textarea {
-  padding:13px 11px;
-  border:0;
-  border-bottom:1px solid #c8c0b1;
-  background:transparent;
-  color:#201f19;
-  outline:none;
-  min-width:0;
-}
-
-/* PROJECT CARDS */
-
-.cards {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:20px;
-}
-
-.card {
-  background:var(--panel);
-  border:1px solid #25261f;
-  transition:.25s;
-  overflow:hidden;
-}
-
-.card:hover {
-  transform:translateY(-5px);
-  border-color:#8c713e;
-}
-
-.photo {
-  height:245px;
-  position:relative;
-  background-size:cover;
-  background-position:center;
-}
-
-.tag {
-  position:absolute;
-  top:14px;
-  left:14px;
-  background:var(--gold);
-  color:#16140d;
-  padding:7px 9px;
-  font-size:8px;
-  font-weight:700;
-  letter-spacing:1px;
-}
-
-.cardbody { padding:19px; }
-
-.meta {
-  color:var(--gold);
-  font-size:9px;
-  letter-spacing:1.5px;
-}
-
-.card h3 {
-  font-size:21px;
-  margin:11px 0 18px;
-}
-
-.cardfoot {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-top:1px solid var(--line);
-  padding-top:14px;
-  font-size:11px;
-}
-
-.price {
-  color:var(--gold2);
   font-weight:700;
 }
-
-.cardfoot button,
-.linkbtn {
-  background:none;
-  border:0;
-  color:#eee4d1;
-  font-size:10px;
+.btn.ghost {
+  background:transparent;
+  color:var(--gold-light);
 }
-
-.note {
-  font-size:10px;
-  color:#8e8a80;
-  margin-top:18px;
+.btn.danger {
+  background:transparent;
+  border-color:#78433e;
+  color:var(--red);
 }
-
-/* PROJECT INTRODUCTION */
-
-.projectband {
-  background:#171812;
-  border-block:1px solid #343329;
-}
-
-.projectlayout {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:70px;
-  align-items:center;
-}
-
-.projectlist a {
-  display:flex;
-  gap:20px;
-  align-items:center;
-  padding:21px 0;
-  border-bottom:1px solid #484334;
-  font:22px "Playfair Display";
-}
-
-.projectlist small {
-  color:var(--gold);
-  font:10px "DM Sans";
-}
-
-.projectlist b {
-  margin-left:auto;
-  color:var(--gold);
-}
-
-/* FEATURES */
-
-.featuregrid {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:14px;
-  margin-top:35px;
-}
-
-.feature {
-  padding:22px;
-  border:1px solid var(--line);
-  background:#10110f;
-}
-
-.feature b {
-  color:var(--gold2);
-  font:22px Georgia;
-}
-
-.feature h3 {
-  font-size:18px;
-  margin:13px 0 7px;
-}
-
-.feature p {
-  font-size:11px;
-  color:var(--muted);
-  line-height:1.7;
-  margin:0;
-}
-
-/* ABOUT */
-
-.aboutgrid {
-  display:grid;
-  grid-template-columns:.8fr 1.2fr;
-  gap:70px;
-  align-items:center;
-}
-
-.monogram {
-  height:310px;
+.actions { display:flex; gap:7px; flex-wrap:wrap; }
+.login {
+  min-height:calc(100vh - 70px);
   display:grid;
   place-items:center;
-  border:1px solid #725b2e;
-  background:radial-gradient(#302718,#11120f 70%);
-  font:italic 90px Georgia;
-  color:var(--gold2);
+  padding:22px;
 }
-
-/* TESTIMONIALS */
-
-.testimonials {
-  background:#eae5da;
-  color:#1a1a14;
+.login-box {
+  width:min(430px,100%);
+  padding:30px;
+  background:var(--panel);
+  border:1px solid #5b4a2d;
 }
-
-.testimonials .eyebrow { color:#8d6d32; }
-
-.quote {
-  font:24px "Playfair Display";
-  line-height:1.5;
-  max-width:760px;
+.login-box h1,h1,h2 {
+  font-family:Georgia,serif;
+  font-weight:500;
 }
-
-/* CONTACT */
-
-.contact { background:#171812; }
-
-.contactgrid {
-  display:grid;
-  grid-template-columns:1fr .9fr;
-  gap:75px;
-}
-
-.contactlist {
-  display:grid;
-  gap:13px;
-  margin-top:28px;
+.login-box h1 { font-size:34px; }
+.login-box p {
   font-size:12px;
-  color:#d7d0c1;
+  line-height:1.7;
+  color:var(--muted);
 }
-
-.formbox {
-  background:#eae5da;
-  color:#171812;
-  padding:28px;
+.eyebrow {
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--gold);
+  font-weight:bold;
+}
+.field {
   display:grid;
-  gap:14px;
+  gap:7px;
+  margin:13px 0;
 }
-
-.formbox h3 {
-  font-size:25px;
-  margin:0 0 4px;
+.field label {
+  font-size:10px;
+  color:var(--gold-light);
+  letter-spacing:.8px;
 }
-
-.formbox .field { color:#69645a; }
-
-.formbox .field input,
-.formbox .field select,
-.formbox .field textarea {
-  color:#171812;
+.field input,.field select,.field textarea,.control {
+  width:100%;
+  background:#0a0b09;
+  color:var(--text);
+  border:1px solid var(--line);
+  padding:11px;
+  outline:none;
+  font-size:12px;
 }
-
-.formbox .btn { width:100%; }
-
-.formbox .btn:disabled {
-  opacity:.65;
-  cursor:wait;
+.field input:focus,.field select:focus,
+.field textarea:focus,.control:focus {
+  border-color:var(--gold);
 }
-
-.smallprint {
-  font-size:9px;
-  color:#7b756a;
-  line-height:1.6;
+.login-box .btn { width:100%; margin-top:7px; }
+.layout {
+  display:grid;
+  grid-template-columns:210px minmax(0,1fr);
+  min-height:calc(100vh - 70px);
 }
-
-/* FOOTER AND MODALS */
-
-.footer {
-  padding:28px 0;
+.sidebar {
+  padding:24px 14px;
+  background:#0d0e0c;
+  border-right:1px solid var(--line);
+}
+.nav {
+  display:block;
+  width:100%;
+  padding:13px 12px;
+  margin:5px 0;
+  text-align:left;
+  background:transparent;
+  color:#d1cbbb;
+  border:1px solid transparent;
+  font-size:12px;
+}
+.nav.active,.nav:hover {
+  background:#1d1d16;
+  border-color:#5b4a2d;
+  color:var(--gold-light);
+}
+main {
+  padding:28px 4%;
+  max-width:1450px;
+  width:100%;
+  margin:auto;
+}
+.head {
   display:flex;
+  align-items:flex-end;
   justify-content:space-between;
   gap:15px;
-  color:#999386;
+  margin-bottom:22px;
+}
+.head h1 { font-size:36px; margin:7px 0; }
+.head p { font-size:12px; color:var(--muted); margin:0; }
+.notice {
+  padding:12px 14px;
+  border:1px solid #5b4a2d;
+  background:#19180f;
+  color:#ddc99c;
+  font-size:11px;
+  line-height:1.6;
+  margin-bottom:18px;
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin-bottom:18px;
+}
+.stat,.panel {
+  background:var(--panel);
+  border:1px solid var(--line);
+}
+.stat { padding:16px; }
+.stat small {
+  font-size:9px;
+  color:var(--muted);
+  letter-spacing:1px;
+}
+.stat strong {
+  display:block;
+  font:29px Georgia;
+  color:var(--gold-light);
+  margin-top:8px;
+}
+.panel { padding:17px; margin-bottom:16px; }
+.panel-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:13px;
+}
+.panel-head h2 { font-size:22px; margin:0; }
+.toolbar {
+  display:flex;
+  gap:9px;
+  margin-bottom:13px;
+}
+.toolbar>* { flex:1; min-width:0; }
+.table-wrap { overflow-x:auto; }
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:660px;
+}
+th,td {
+  text-align:left;
+  padding:11px 9px;
+  border-bottom:1px solid #302f27;
+  font-size:11px;
+  vertical-align:middle;
+}
+th {
+  font-size:9px;
+  color:var(--gold-light);
+  letter-spacing:1px;
+}
+td { color:#d7d1c4; }
+td strong { color:#f2eddf; }
+.sub {
+  display:block;
+  color:#928d80;
+  font-size:10px;
+  margin-top:4px;
+}
+.pill {
+  display:inline-block;
+  border:1px solid #66532e;
+  color:var(--gold-light);
+  padding:4px 7px;
+  font-size:9px;
+}
+.mini {
+  background:transparent;
+  border:1px solid #65512e;
+  color:var(--gold-light);
+  padding:7px 9px;
   font-size:10px;
 }
-
+.mini.delete {
+  border-color:#78433e;
+  color:var(--red);
+}
+.empty {
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+  font-size:12px;
+}
 .modal {
   display:none;
   position:fixed;
   inset:0;
-  background:#000b;
-  z-index:50;
+  background:#000c;
+  z-index:20;
   align-items:center;
   justify-content:center;
-  padding:18px;
+  padding:15px;
 }
-
 .modal.show { display:flex; }
-
-.modalbox {
-  width:min(520px,100%);
-  max-height:90vh;
+.modal-box {
+  width:min(680px,100%);
+  max-height:92vh;
   overflow:auto;
-  background:#eee9de;
-  color:#171812;
-  padding:28px;
-  position:relative;
+  background:var(--panel);
+  border:1px solid #705a32;
+  padding:21px;
 }
-
-.modalbox h2 { margin-top:0; }
-
+.modal-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.modal-head h2 { margin:0; }
 .close {
-  position:absolute;
-  right:15px;
-  top:12px;
   background:none;
   border:0;
-  font-size:24px;
+  color:var(--gold-light);
+  font-size:25px;
 }
-
-.adminbar {
-  position:fixed;
-  bottom:15px;
-  right:15px;
-  z-index:25;
-  background:#c9a45e;
-  color:#17140d;
-  border:0;
-  padding:12px 15px;
-  font-size:10px;
-  font-weight:700;
-  box-shadow:0 5px 25px #0008;
+.form-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 13px;
 }
-
+.wide { grid-column:1/-1; }
+.check {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:var(--muted);
+  font-size:11px;
+  margin:10px 0;
+}
 .toast {
+  display:none;
   position:fixed;
-  bottom:70px;
+  bottom:20px;
   left:50%;
   transform:translateX(-50%);
-  background:#e9dfc8;
-  color:#16140e;
-  padding:13px 18px;
+  background:#eee5d2;
+  color:#18150e;
+  padding:12px 17px;
   font-size:12px;
-  z-index:60;
-  display:none;
+  z-index:50;
   max-width:90%;
-  text-align:center;
 }
-
 .toast.show { display:block; }
-
-/* RESPONSIVE */
-
-@media(max-width:850px) {
-  .cards { grid-template-columns:repeat(2,1fr); }
-  .projectlayout,.aboutgrid,.contactgrid {
-    grid-template-columns:1fr;
-    gap:35px;
-  }
-  .featuregrid { grid-template-columns:repeat(2,1fr); }
-  .hero-stamp { display:none; }
+.status-message {
+  font-size:12px;
+  min-height:16px;
 }
-
-@media(max-width:620px) {
-  .topbar {
-    height:70px;
-    padding:0 5%;
-  }
-
-  .menu { display:block; }
-
-  .nav {
-    display:none;
-    position:absolute;
+.foot {
+  font-size:10px;
+  color:#777367;
+  line-height:1.6;
+  margin-top:18px;
+}
+@media(max-width:800px) {
+  .layout { grid-template-columns:1fr; }
+  .sidebar {
+    display:flex;
+    overflow:auto;
+    padding:8px;
+    position:sticky;
     top:70px;
-    left:0;
-    right:0;
-    background:#0b0c0a;
-    padding:22px 7%;
-    flex-direction:column;
-    align-items:stretch;
-    border-bottom:1px solid var(--line);
+    z-index:4;
   }
-
-  .nav.open { display:flex; }
-
-  .hero {
-    min-height:620px;
-    background-position:60% center;
+  .nav {
+    white-space:nowrap;
+    width:auto;
+    margin:0 3px;
+    padding:10px;
   }
-
-  .hero-content { padding:75px 0; }
-
-  .hero h1 { font-size:57px; }
-
-  .section { padding:65px 0; }
-
-  .wrap { width:88%; }
-
-  .section-head { display:block; }
-
-  .cards { grid-template-columns:1fr; }
-
-  .photo { height:255px; }
-
-  .searchgrid { grid-template-columns:1fr; }
-
-  .searchgrid .btn { width:100%; }
-
-  .featuregrid { grid-template-columns:1fr; }
-
-  .monogram { height:220px; }
-
-  .quote { font-size:20px; }
-
-  .footer { flex-wrap:wrap; }
-
-  .footer span:last-child { width:100%; }
+  .stats { grid-template-columns:repeat(2,1fr); }
+  main { padding:22px 4%; }
+}
+@media(max-width:540px) {
+  .top { height:64px; }
+  .layout { min-height:calc(100vh - 64px); }
+  .sidebar { top:64px; }
+  .head { align-items:flex-start; flex-direction:column; }
+  .head h1 { font-size:31px; }
+  .form-grid { grid-template-columns:1fr; }
+  .wide { grid-column:auto; }
+  .panel { padding:12px; }
+  .stats { gap:8px; }
+  .stat { padding:12px; }
 }
 </style>
 </head>
 
 <body>
 
-<!-- NAVIGATION -->
-
-<header class="topbar">
-  <a class="brand" href="#home">
-    <span class="mark">IR</span>
+<header class="top">
+  <div class="brand">
+    <span class="logo">IR</span>
     <span>
-      <strong>IMPACT <span>REALTY</span></strong>
-      <small>YOUR PROPERTY. OUR IMPACT.</small>
+      <b>IMPACT <span class="gold">REALTY</span></b>
+      <small>ADMIN DASHBOARD</small>
     </span>
-  </a>
-
-  <button class="menu" id="menu" aria-label="Open navigation">☰</button>
-
-  <nav class="nav" id="nav">
-    <a href="#properties">Projects</a>
-    <a href="#projects">Our approach</a>
-    <a href="#about">About</a>
-    <a href="#contact">Contact</a>
-    <a href="admin.html" class="admin-link">Admin Panel ↗</a>
-
-    <select class="langselect" id="language" aria-label="Language">
-      <option value="en">EN</option>
-      <option value="hi">हिन्दी</option>
-      <option value="mr">मराठी</option>
-    </select>
-  </nav>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" href="index.html" style="text-decoration:none">View website ↗</a>
+    <button class="btn hidden" id="logoutBtn">Log out</button>
+  </div>
 </header>
 
-<main>
+<section class="login" id="loginView">
+  <div class="login-box">
+    <div class="eyebrow">OWNER ACCESS · SECURE SIGN IN</div>
+    <h1>Welcome <span class="gold">back.</span></h1>
+    <p>
+      Sign in using the ADMIN_EMAIL and ADMIN_PASSWORD
+      configured in your Render environment settings.
+    </p>
 
-<!-- HERO -->
-
-<section class="hero" id="home">
-  <div class="wrap">
-    <div class="hero-content">
-      <div class="eyebrow">
-        BADLAPUR · AMBERNATH · MAHARASHTRA
+    <form id="loginForm">
+      <div class="field">
+        <label for="email">ADMIN EMAIL</label>
+        <input id="email" type="email" required
+          autocomplete="username" placeholder="Your admin email">
       </div>
 
-      <h1 id="heroTitle">
-        Find a place<br>
-        to <em>belong.</em>
-      </h1>
-
-      <p id="heroText">
-        Thoughtfully selected homes and commercial spaces,
-        guided by local expertise and a commitment to you.
-      </p>
-
-      <div class="actions">
-        <a class="btn" href="#properties">Explore Projects ↗</a>
-        <a class="underlink" href="#contact">Talk to an advisor</a>
+      <div class="field">
+        <label for="password">ADMIN PASSWORD</label>
+        <input id="password" type="password" required
+          autocomplete="current-password" placeholder="Your admin password">
       </div>
-    </div>
-  </div>
 
-  <div class="hero-stamp">
-    LOCAL KNOWLEDGE<br>
-    PERSONAL GUIDANCE
-  </div>
-</section>
-
-<!-- PROJECT LOCATION FILTER -->
-
-<section class="searchband">
-  <div class="wrap">
-    <div class="searchgrid">
-
-      <label class="field">
-        LOCATION
-        <select id="fLoc">
-          <option value="">All locations</option>
-          <option value="Badlapur">Badlapur</option>
-          <option value="Ambernath">Ambernath</option>
-        </select>
-      </label>
-
-      <button class="btn dark" type="button" onclick="filterProjects()">
-        Search Projects ↗
-      </button>
-
-    </div>
-  </div>
-</section>
-
-<!-- DYNAMIC PROJECT LIST -->
-
-<section class="section wrap" id="properties">
-
-  <div class="section-head">
-    <div>
-      <div class="eyebrow">OUR PROPERTY DEVELOPMENTS</div>
-      <h2>Featured <em>Projects</em></h2>
-    </div>
-
-    <span class="muted">
-      Discover projects, amenities and available flats.
-    </span>
-  </div>
-
-  <div class="cards" id="propertyCards">
-    <p class="muted">Loading projects from Impact Realty...</p>
-  </div>
-
-  <p class="note" id="propertyNote">
-    Explore projects by Impact Realty.
-  </p>
-
-</section>
-
-<!-- PROJECT INTRODUCTION -->
-
-<section class="projectband" id="projects">
-  <div class="wrap section projectlayout">
-
-    <div>
-      <div class="eyebrow">DISCOVER WHAT'S NEXT</div>
-
-      <h2>
-        Projects with<br>
-        <em>possibility.</em>
-      </h2>
-
-      <p class="muted">
-        Explore residential and commercial opportunities
-        across every stage of development.
-      </p>
-
-      <a href="#properties" class="btn ghost">
-        Explore all projects ↗
-      </a>
-    </div>
-
-    <div class="projectlist">
-      <a href="#properties">
-        <small>01</small>
-        Residential projects
-        <b>↗</b>
-      </a>
-
-      <a href="#properties">
-        <small>02</small>
-        Under construction
-        <b>↗</b>
-      </a>
-
-      <a href="#properties">
-        <small>03</small>
-        Completed projects
-        <b>↗</b>
-      </a>
-    </div>
-
-  </div>
-</section>
-
-<!-- FEATURES -->
-
-<section class="section wrap">
-
-  <div class="eyebrow">BUILT AROUND YOUR PROPERTY JOURNEY</div>
-
-  <h2>
-    More than a listing.<br>
-    <em>A better experience.</em>
-  </h2>
-
-  <div class="featuregrid">
-
-    <div class="feature">
-      <b>01</b>
-      <h3>Quality Projects</h3>
-      <p>
-        Explore selected residential and commercial developments.
-      </p>
-    </div>
-
-    <div class="feature">
-      <b>02</b>
-      <h3>Project Amenities</h3>
-      <p>
-        Discover facilities such as lobbies, gyms, gardens and more.
-      </p>
-    </div>
-
-    <div class="feature">
-      <b>03</b>
-      <h3>Available Flats</h3>
-      <p>
-        Explore individual flats, configurations, prices and areas.
-      </p>
-    </div>
-
-    <div class="feature">
-      <b>04</b>
-      <h3>Site Visit Scheduling</h3>
-      <p>
-        Request a visit and share your preferred date and time.
-      </p>
-    </div>
-
-    <div class="feature">
-      <b>05</b>
-      <h3>Project Galleries</h3>
-      <p>
-        View project photographs and available facilities.
-      </p>
-    </div>
-
-    <div class="feature">
-      <b>06</b>
-      <h3>Personal Guidance</h3>
-      <p>
-        Contact our team for property details and assistance.
-      </p>
-    </div>
-
-  </div>
-</section>
-
-<!-- ABOUT -->
-
-<section class="section wrap aboutgrid" id="about">
-
-  <div class="monogram">IR</div>
-
-  <div>
-    <div class="eyebrow">THE IMPACT DIFFERENCE</div>
-
-    <h2>
-      Property decisions,<br>
-      <em>made with confidence.</em>
-    </h2>
-
-    <p class="muted">
-      Impact Realty helps you explore residential and commercial
-      property opportunities in Badlapur and Ambernath.
-      From the first conversation to your site visit, our focus
-      is clear guidance and a smoother property journey.
-    </p>
-
-    <a href="#contact" class="btn ghost">
-      Talk to our team ↗
-    </a>
-  </div>
-
-</section>
-
-<!-- TESTIMONIALS -->
-
-<section class="section testimonials">
-  <div class="wrap">
-
-    <div class="eyebrow">
-      TRUST IS BUILT ONE STEP AT A TIME
-    </div>
-
-    <h2>
-      Real relationships.<br>
-      <em>Meaningful moves.</em>
-    </h2>
-
-    <p class="quote">
-      “Your property journey deserves clear guidance,
-      local understanding and attention at every step.”
-    </p>
-
-    <p class="muted">
-      Impact Realty · Your Property. Our Impact.
-    </p>
-
-    <p class="note">
-      Customer reviews will appear here after genuine customers
-      submit feedback and the admin approves it.
-    </p>
-
-  </div>
-</section>
-
-<!-- CONTACT -->
-
-<section class="section contact" id="contact">
-  <div class="wrap contactgrid">
-
-    <div>
-      <div class="eyebrow">LET'S FIND YOUR PLACE</div>
-
-      <h2>
-        Every great move<br>
-        starts with a <em>conversation.</em>
-      </h2>
-
-      <p class="muted">
-        Tell us what you're looking for.
-        Our team will help you take the next step.
-      </p>
-
-      <div class="contactlist">
-        <a href="tel:+918976689855">
-          ☎ &nbsp;8976689855
-        </a>
-
-        <a href="https://wa.me/918976689856" target="_blank" rel="noopener">
-          ◉ &nbsp;WhatsApp: 8976689856
-        </a>
-
-        <a href="mailto:ingalepratik2007@gmail.com">
-          ✉ &nbsp;ingalepratik2007@gmail.com
-        </a>
-
-        <span>
-          ⌖ &nbsp;Varun Heritage, Valavli Naka, Badlapur West
-        </span>
-
-        <span>
-          Instagram · Facebook · YouTube · WhatsApp
-        </span>
-      </div>
-    </div>
-
-    <form class="formbox" id="leadForm">
-
-      <h3>Request a callback</h3>
-
-      <input type="hidden" name="propertyId" id="leadPropertyId">
-
-      <label class="field">
-        YOUR NAME
-        <input required name="name" placeholder="Enter your name">
-      </label>
-
-      <label class="field">
-        MOBILE NUMBER
-        <input required name="phone" type="tel" placeholder="Your mobile number">
-      </label>
-
-      <label class="field">
-        PREFERRED CALLBACK TIME
-        <select name="time">
-          <option>Anytime</option>
-          <option>Morning</option>
-          <option>Afternoon</option>
-          <option>Evening</option>
-        </select>
-      </label>
-
-      <label class="field">
-        PROPERTY INTEREST
-        <select name="interest">
-          <option>Residential property</option>
-          <option>Commercial property</option>
-          <option>Investment opportunity</option>
-          <option>Site visit</option>
-        </select>
-      </label>
-
-      <label class="field">
-        MESSAGE
-        <textarea name="message" rows="2"
-          placeholder="Tell us a little about what you need"></textarea>
-      </label>
-
-      <button class="btn" type="submit">
-        Send enquiry ↗
-      </button>
-
-      <p class="smallprint" id="leadNote">
-        Your enquiry will be securely sent to the Impact Realty backend.
-      </p>
-
+      <button class="btn" id="loginBtn">Sign in to dashboard ↗</button>
+      <p class="status-message" id="loginMessage"></p>
     </form>
 
+    <p class="foot">
+      Your login token stays in this browser session.
+      Never share your admin password or database connection string.
+    </p>
   </div>
 </section>
 
-</main>
+<div class="layout hidden" id="appView">
 
-<!-- FOOTER -->
+  <aside class="sidebar">
+    <button class="nav active" data-page="overview">◈ &nbsp; Overview</button>
+    <button class="nav" data-page="properties">⌂ &nbsp; Properties</button>
+    <button class="nav" data-page="enquiries">✉ &nbsp; Enquiries</button>
+  </aside>
 
-<footer class="wrap footer">
+  <main>
 
-  <a class="brand" href="#home">
-    <span class="mark">IR</span>
-    <span>
-      <strong>IMPACT <span>REALTY</span></strong>
-      <small>YOUR PROPERTY. OUR IMPACT.</small>
-    </span>
-  </a>
+    <section id="overviewPage">
+      <div class="head">
+        <div>
+          <div class="eyebrow">OWNER CONTROL CENTRE</div>
+          <h1>Dashboard</h1>
+          <p>Manage your listings and customer enquiries.</p>
+        </div>
+        <button class="btn" onclick="openAddProperty()">＋ Add property</button>
+      </div>
 
-  <span>Badlapur & Ambernath, Maharashtra</span>
+      <div class="notice">
+        Live connection to your Impact Realty backend.
+        Listings added here are saved in MongoDB and loaded by your website.
+      </div>
 
-  <span>
-    © <span id="year"></span> Impact Realty
-  </span>
+      <div class="stats">
+        <div class="stat">
+          <small>TOTAL PROPERTIES</small>
+          <strong id="totalProperties">—</strong>
+        </div>
+        <div class="stat">
+          <small>AVAILABLE / READY</small>
+          <strong id="availableProperties">—</strong>
+        </div>
+        <div class="stat">
+          <small>TOTAL ENQUIRIES</small>
+          <strong id="totalEnquiries">—</strong>
+        </div>
+        <div class="stat">
+          <small>NEW ENQUIRIES</small>
+          <strong id="newEnquiries">—</strong>
+        </div>
+      </div>
 
-</footer>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Latest enquiries</h2>
+          <button class="mini" onclick="showPage('enquiries')">View all ↗</button>
+        </div>
+        <div id="recentEnquiries" class="empty">Loading…</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Latest properties</h2>
+          <button class="mini" onclick="showPage('properties')">Manage listings ↗</button>
+        </div>
+        <div id="recentProperties" class="empty">Loading…</div>
+      </div>
+    </section>
+
+    <section id="propertiesPage" class="hidden">
+      <div class="head">
+        <div>
+          <div class="eyebrow">PROPERTY INVENTORY</div>
+          <h1>Properties</h1>
+          <p>Add, edit and remove live listings.</p>
+        </div>
+        <button class="btn" onclick="openAddProperty()">＋ Add property</button>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <input class="control" id="propertySearch"
+            placeholder="Search title or location…">
+          <select class="control" id="propertyFilter">
+            <option value="">All statuses</option>
+            <option>Available</option>
+            <option>Ready to Move</option>
+            <option>Under Construction</option>
+            <option>Sold</option>
+          </select>
+        </div>
+        <div id="propertyTable" class="table-wrap">
+          <div class="empty">Loading…</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="enquiriesPage" class="hidden">
+      <div class="head">
+        <div>
+          <div class="eyebrow">CUSTOMER RELATIONSHIPS</div>
+          <h1>Enquiries</h1>
+          <p>Review customer requests and track their progress.</p>
+        </div>
+        <button class="btn ghost" onclick="loadData()">↻ Refresh</button>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <input class="control" id="enquirySearch"
+            placeholder="Search name, phone or message…">
+          <select class="control" id="enquiryFilter">
+            <option value="">All statuses</option>
+            <option>New</option>
+            <option>Contacted</option>
+            <option>Site Visit Scheduled</option>
+            <option>Closed</option>
+          </select>
+        </div>
+        <div id="enquiryTable" class="table-wrap">
+          <div class="empty">Loading…</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="foot">Impact Realty · Your Property. Our Impact.</div>
+  </main>
+</div>
+
+<div class="modal" id="propertyModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="modalTitle">Add property</h2>
+      <button class="close" onclick="closePropertyModal()">×</button>
+    </div>
+
+    <form id="propertyForm">
+      <input type="hidden" id="propertyId">
+
+      <div class="form-grid">
+        <div class="field wide">
+          <label for="pTitle">PROPERTY TITLE *</label>
+          <input id="pTitle" maxlength="120" required
+            placeholder="e.g. Spacious 2 BHK Apartment">
+        </div>
+
+        <div class="field">
+          <label for="pLocation">LOCATION *</label>
+          <select id="pLocation" required>
+            <option value="">Choose location</option>
+            <option>Badlapur</option>
+            <option>Ambernath</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="pType">PROPERTY TYPE *</label>
+          <select id="pType">
+            <option>Apartment</option>
+            <option>Commercial</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="pStatus">STATUS *</label>
+          <select id="pStatus">
+            <option>Available</option>
+            <option>Ready to Move</option>
+            <option>Under Construction</option>
+            <option>Sold</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="pPrice">PRICE IN RUPEES *</label>
+          <input id="pPrice" type="number" min="1" step="1"
+            required placeholder="4500000">
+        </div>
+
+        <div class="field">
+          <label for="pPriceText">DISPLAY PRICE</label>
+          <input id="pPriceText" maxlength="60" placeholder="₹45 lakh">
+        </div>
+
+        <div class="field">
+          <label for="pBhk">BHK / UNIT</label>
+          <input id="pBhk" maxlength="30" placeholder="2 BHK">
+        </div>
+
+        <div class="field">
+          <label for="pArea">AREA</label>
+          <input id="pArea" maxlength="40" placeholder="780 sq. ft.">
+        </div>
+
+        <div class="field wide">
+          <label for="pImage">PROPERTY IMAGE URL</label>
+          <input id="pImage" type="url" placeholder="https://…">
+        </div>
+
+        <div class="field wide">
+          <label for="pDescription">DESCRIPTION</label>
+          <textarea id="pDescription" rows="3" maxlength="1500"
+            placeholder="Property details…"></textarea>
+        </div>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" id="pFeatured">
+        Mark as featured listing
+      </label>
+
+      <p id="propertyMessage" class="status-message"></p>
+
+      <div class="actions">
+        <button class="btn" id="savePropertyBtn">Save property</button>
+        <button class="btn ghost" type="button"
+          onclick="closePropertyModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
-
-<!-- WEBSITE JAVASCRIPT -->
 
 <script>
 const API_BASE = "https://impact-realty-api.onrender.com";
 
 const $ = id => document.getElementById(id);
 
-$("year").textContent = new Date().getFullYear();
+let adminToken = sessionStorage.getItem("impact_realty_admin_token") || "";
+let properties = [];
+let enquiries = [];
 
-$("menu").addEventListener("click", () => {
-  $("nav").classList.toggle("open");
-});
-
-document.querySelectorAll("#nav a").forEach(link => {
-  link.addEventListener("click", () => {
-    $("nav").classList.remove("open");
-  });
-});
-
-function toast(message) {
-  const element = $("toast");
-  element.textContent = message;
-  element.classList.add("show");
-
-  clearTimeout(toast.timer);
-
-  toast.timer = setTimeout(() => {
-    element.classList.remove("show");
-  }, 3500);
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
 }
 
-/* CONTACT FORM */
+function money(value) {
+  return Number.isFinite(Number(value))
+    ? "₹" + Number(value).toLocaleString("en-IN")
+    : "—";
+}
 
-$("leadForm").addEventListener("submit", async event => {
-  event.preventDefault();
+function dateFmt(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : date.toLocaleString("en-IN", {
+        dateStyle:"medium",
+        timeStyle:"short"
+      });
+}
 
-  const form = event.currentTarget;
-  const data = Object.fromEntries(new FormData(form));
+function notify(message) {
+  $("toast").textContent = message;
+  $("toast").classList.add("show");
+  clearTimeout(notify.timer);
+  notify.timer = setTimeout(
+    () => $("toast").classList.remove("show"),
+    3000
+  );
+}
 
-  const payload = {
-    name: data.name.trim(),
-    phone: data.phone.trim(),
-    interest: data.interest,
-    callbackTime: data.time,
-    message: data.message,
-    ...(data.propertyId ? {propertyId:data.propertyId} : {})
-  };
+async function request(path, options = {}) {
+  const headers = {...(options.headers || {})};
 
-  const submit = form.querySelector('button[type="submit"]');
+  if (adminToken) {
+    headers.Authorization = "Bearer " + adminToken;
+  }
 
-  submit.disabled = true;
-  submit.textContent = "Sending...";
+  if (options.body) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  let response;
 
   try {
-    const response = await fetch(`${API_BASE}/api/enquiries`, {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(payload)
+    response = await fetch(API_BASE + path, {
+      ...options,
+      headers
     });
+  } catch (error) {
+    throw new Error(
+      "Cannot reach the server. Check your internet connection and Render service."
+    );
+  }
 
-    const result = await response.json().catch(() => ({}));
+  let data = {};
 
-    if (!response.ok) {
-      throw new Error(result.message || "Could not submit your enquiry.");
+  try {
+    data = await response.json();
+  } catch (error) {}
+
+  if (!response.ok) {
+    if (response.status === 401 && adminToken) {
+      logout();
+      throw new Error("Your session expired. Please sign in again.");
     }
 
-    $("leadNote").textContent =
-      "Thank you. Your enquiry has been received by Impact Realty.";
+    throw new Error(data.message || "Request failed: " + response.status);
+  }
 
-    form.reset();
+  return data;
+}
 
-    $("leadPropertyId").value = "";
+function showLogin(message = "") {
+  $("loginView").classList.remove("hidden");
+  $("appView").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+  $("loginMessage").textContent = message;
+}
 
-    toast("Your enquiry was sent successfully.");
+function showApp() {
+  $("loginView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  loadData();
+}
+
+function logout() {
+  adminToken = "";
+  sessionStorage.removeItem("impact_realty_admin_token");
+  showLogin("You have been logged out.");
+}
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = $("loginBtn");
+  button.disabled = true;
+  button.textContent = "Signing in…";
+  $("loginMessage").textContent = "";
+
+  try {
+    const result = await request("/api/admin/login", {
+      method:"POST",
+      body:JSON.stringify({
+        email:$("email").value.trim(),
+        password:$("password").value
+      })
+    });
+
+    adminToken = result.token;
+    sessionStorage.setItem("impact_realty_admin_token", adminToken);
+    $("password").value = "";
+    showApp();
 
   } catch (error) {
-    $("leadNote").textContent =
-      "We could not send your enquiry right now. Please contact us on WhatsApp: 8976689856.";
-
-    toast(error.message || "Could not send enquiry. Please try again.");
+    $("loginMessage").textContent = error.message;
+    $("loginMessage").style.color = "#e39b91";
 
   } finally {
-    submit.disabled = false;
-    submit.textContent = "Send enquiry ↗";
+    button.disabled = false;
+    button.textContent = "Sign in to dashboard ↗";
   }
 });
+
+$("logoutBtn").addEventListener("click", logout);
+
+document.querySelectorAll(".nav").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.page));
+});
+
+function showPage(page) {
+  ["overview","properties","enquiries"].forEach(name => {
+    $(name + "Page").classList.toggle("hidden", name !== page);
+  });
+
+  document.querySelectorAll(".nav").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+
+  if (page === "properties") renderProperties();
+  if (page === "enquiries") renderEnquiries();
+}
+
+async function loadData() {
+  try {
+    const [propertyData, enquiryData] = await Promise.all([
+      request("/api/properties"),
+      request("/api/enquiries")
+    ]);
+
+    properties = Array.isArray(propertyData) ? propertyData : [];
+    enquiries = Array.isArray(enquiryData) ? enquiryData : [];
+
+    renderOverview();
+    renderProperties();
+    renderEnquiries();
+
+  } catch (error) {
+    notify(error.message);
+  }
+}
+
+function renderOverview() {
+  $("totalProperties").textContent = properties.length;
+
+  $("availableProperties").textContent =
+    properties.filter(property =>
+      ["Available","Ready to Move"].includes(property.status)
+    ).length;
+
+  $("totalEnquiries").textContent = enquiries.length;
+
+  $("newEnquiries").textContent =
+    enquiries.filter(enquiry =>
+      (enquiry.status || "New") === "New"
+    ).length;
+
+  const recentEnquiries = enquiries.slice(0,5);
+
+  $("recentEnquiries").innerHTML = recentEnquiries.length
+    ? `<div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>NAME</th><th>PHONE</th><th>INTEREST</th>
+              <th>STATUS</th><th>DATE</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${recentEnquiries.map(enquiry => `
+              <tr>
+                <td><strong>${esc(enquiry.name)}</strong></td>
+                <td>${esc(enquiry.phone)}</td>
+                <td>${esc(enquiry.interest || "—")}</td>
+                <td><span class="pill">${esc(enquiry.status || "New")}</span></td>
+                <td>${dateFmt(enquiry.createdAt)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>`
+    : '<div class="empty">No enquiries received yet.</div>';
+
+  const recentProperties = properties.slice(0,5);
+
+  $("recentProperties").innerHTML = recentProperties.length
+    ? `<div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>PROPERTY</th><th>LOCATION</th>
+              <th>PRICE</th><th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${recentProperties.map(property => `
+              <tr>
+                <td>
+                  <strong>${esc(property.title)}</strong>
+                  <span class="sub">${esc(property.type)}</span>
+                </td>
+                <td>${esc(property.location)}</td>
+                <td>${esc(property.priceText || money(property.price))}</td>
+                <td><span class="pill">${esc(property.status)}</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>`
+    : '<div class="empty">No properties added yet.</div>';
+}
+
+function renderProperties() {
+  const search = ($("propertySearch").value || "").toLowerCase();
+  const status = $("propertyFilter").value;
+
+  const list = properties.filter(property => {
+    const matchesSearch =
+      `${property.title} ${property.location}`.toLowerCase().includes(search);
+
+    return matchesSearch && (!status || property.status === status);
+  });
+
+  $("propertyTable").innerHTML = list.length
+    ? `<table>
+        <thead>
+          <tr>
+            <th>PROPERTY</th><th>LOCATION</th><th>PRICE</th>
+            <th>STATUS</th><th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(property => `
+            <tr>
+              <td>
+                <strong>${esc(property.title)}</strong>
+                <span class="sub">${esc(property.type)} · ${esc(property.bhk || "")}</span>
+              </td>
+              <td>${esc(property.location)}</td>
+              <td>${esc(property.priceText || money(property.price))}</td>
+              <td><span class="pill">${esc(property.status)}</span></td>
+              <td>
+                <div class="actions">
+                  <button class="mini" onclick="editProperty('${property._id}')">Edit</button>
+                  <button class="mini delete" onclick="deleteProperty('${property._id}')">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>`
+    : '<div class="empty">No matching properties found.</div>';
+}
+
+function renderEnquiries() {
+  const search = ($("enquirySearch").value || "").toLowerCase();
+  const status = $("enquiryFilter").value;
+
+  const list = enquiries.filter(enquiry => {
+    const text = `${enquiry.name} ${enquiry.phone} ${enquiry.message || ""}`.toLowerCase();
+    const matchesSearch = text.includes(search);
+    const matchesStatus = !status || (enquiry.status || "New") === status;
+    return matchesSearch && matchesStatus;
+  });
+
+  $("enquiryTable").innerHTML = list.length
+    ? `<table>
+        <thead>
+          <tr>
+            <th>CUSTOMER</th><th>CONTACT</th><th>INTEREST / MESSAGE</th>
+            <th>DATE</th><th>STATUS</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(enquiry => `
+            <tr>
+              <td>
+                <strong>${esc(enquiry.name)}</strong>
+                <span class="sub">${esc(enquiry.email || "")}</span>
+              </td>
+              <td>${esc(enquiry.phone)}</td>
+              <td>
+                ${esc(enquiry.interest || "General enquiry")}
+                <span class="sub">${esc(enquiry.message || "")}</span>
+              </td>
+              <td>${dateFmt(enquiry.createdAt)}</td>
+              <td>
+                <select class="control"
+                  onchange="updateEnquiry('${enquiry._id}',this.value)">
+                  ${["New","Contacted","Site Visit Scheduled","Closed"].map(value =>
+                    `<option ${((enquiry.status || "New") === value) ? "selected" : ""}>${value}</option>`
+                  ).join("")}
+                </select>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>`
+    : '<div class="empty">No matching enquiries found.</div>';
+}
+
+$("propertySearch").addEventListener("input", renderProperties);
+$("propertyFilter").addEventListener("change", renderProperties);
+$("enquirySearch").addEventListener("input", renderEnquiries);
+$("enquiryFilter").addEventListener("change", renderEnquiries);
+
+function openAddProperty() {
+  $("propertyForm").reset();
+  $("propertyId").value = "";
+  $("modalTitle").textContent = "Add property";
+  $("propertyMessage").textContent = "";
+  $("propertyModal").classList.add("show");
+}
+
+function closePropertyModal() {
+  $("propertyModal").classList.remove("show");
+}
+
+function editProperty(id) {
+  const property = properties.find(item => item._id === id);
+  if (!property) return;
+
+  $("propertyId").value = property._id;
+  $("pTitle").value = property.title || "";
+  $("pLocation").value = property.location || "";
+  $("pType").value = property.type || "Apartment";
+  $("pStatus").value = property.status || "Available";
+  $("pPrice").value = property.price || "";
+  $("pPriceText").value = property.priceText || "";
+  $("pBhk").value = property.bhk || "";
+  $("pArea").value = property.area || "";
+  $("pImage").value = property.image || "";
+  $("pDescription").value = property.description || "";
+  $("pFeatured").checked = Boolean(property.featured);
+
+  $("modalTitle").textContent = "Edit property";
+  $("propertyMessage").textContent = "";
+  $("propertyModal").classList.add("show");
+}
+
+$("propertyForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const id = $("propertyId").value;
+
+  const property = {
+    title:$("pTitle").value.trim(),
+    location:$("pLocation").value,
+    type:$("pType").value,
+    status:$("pStatus").value,
+    price:Number($("pPrice").value),
+    priceText:$("pPriceText").value.trim(),
+    bhk:$("pBhk").value.trim(),
+    area:$("pArea").value.trim(),
+    image:$("pImage").value.trim(),
+    description:$("pDescription").value.trim(),
+    featured:$("pFeatured").checked
+  };
+
+  const button = $("savePropertyBtn");
+  button.disabled = true;
+  button.textContent = "Saving…";
+
+  try {
+    await request(
+      id ? `/api/properties/${id}` : "/api/properties",
+      {
+        method:id ? "PUT" : "POST",
+        body:JSON.stringify(property)
+      }
+    );
+
+    closePropertyModal();
+    await loadData();
+    notify(id ? "Property updated successfully." : "Property added successfully.");
+
+  } catch (error) {
+    $("propertyMessage").textContent = error.message;
+    $("propertyMessage").style.color = "#e39b91";
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save property";
+  }
+});
+
+async function deleteProperty(id) {
+  const property = properties.find(item => item._id === id);
+  if (!property) return;
+
+  if (!confirm(`Delete "${property.title}" permanently?`)) return;
+
+  try {
+    await request(`/api/properties/${id}`, {method:"DELETE"});
+    await loadData();
+    notify("Property deleted successfully.");
+  } catch (error) {
+    notify(error.message);
+  }
+}
+
+async function updateEnquiry(id, status) {
+  try {
+    await request(`/api/enquiries/${id}`, {
+      method:"PATCH",
+      body:JSON.stringify({status})
+    });
+
+    const enquiry = enquiries.find(item => item._id === id);
+    if (enquiry) enquiry.status = status;
+
+    renderOverview();
+    renderEnquiries();
+    notify("Enquiry status updated.");
+
+  } catch (error) {
+    notify(error.message);
+    await loadData();
+  }
+}
+
+$("propertyModal").addEventListener("click", event => {
+  if (event.target === $("propertyModal")) closePropertyModal();
+});
+
+if (adminToken) {
+  showApp();
+} else {
+  showLogin();
+}
 </script>
-
-<!-- PROJECT LOADER -->
-
-<script src="projects.js"></script>
-
-<!-- LANGUAGE SYSTEM -->
-
-<script src="language.js"></script>
-
 </body>
 </html>
