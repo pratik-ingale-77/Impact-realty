@@ -70,6 +70,17 @@ th{color:var(--light);font-size:10px}
   </section>
 
   <section class="panel">
+    <h2>Image upload settings</h2>
+    <p class="muted">Set your Cloudinary cloud name and unsigned upload preset once per browser. These are public upload settings, not account passwords or API secrets.</p>
+    <div class="grid">
+      <div><label>CLOUDINARY CLOUD NAME</label><input id="cloudName" placeholder="your-cloud-name"></div>
+      <div><label>UNSIGNED UPLOAD PRESET</label><input id="uploadPreset" placeholder="impact-realty-uploads"></div>
+    </div>
+    <button type="button" class="btn ghost" id="saveUploadSettings">Save upload settings</button>
+    <p class="status" id="uploadSettingsStatus"></p>
+  </section>
+
+  <section class="panel">
     <h2 id="projectFormTitle">Create a project</h2>
     <form id="projectForm">
       <input type="hidden" id="projectId">
@@ -98,6 +109,8 @@ th{color:var(--light);font-size:10px}
         <div>
           <label>COVER IMAGE URL</label>
           <input id="coverImage" type="url" placeholder="https://...">
+          <label>OR UPLOAD COVER IMAGE</label>
+          <input id="coverImageFile" type="file" accept="image/*">
         </div>
         <div class="wide">
           <label>PROJECT DESCRIPTION</label>
@@ -105,7 +118,9 @@ th{color:var(--light);font-size:10px}
         </div>
         <div class="wide">
           <label>GALLERY IMAGE URLS (ONE URL PER LINE)</label>
-          <textarea id="gallery" rows="3" placeholder="https://image1.jpg&#10;https://image2.jpg"></textarea>
+          <textarea id="gallery" rows="3" placeholder="Paste image URLs, one per line. For a label use: Gym | https://..."></textarea>
+          <label>UPLOAD GALLERY PHOTOS (NAMES COME FROM FILE NAMES)</label>
+          <input id="galleryFiles" type="file" accept="image/*" multiple>
         </div>
       </div>
 
@@ -177,6 +192,8 @@ th{color:var(--light);font-size:10px}
         <div>
           <label>FLAT IMAGE URL</label>
           <input id="flatImage" type="url" placeholder="https://...">
+          <label>OR UPLOAD FLAT IMAGE</label>
+          <input id="flatImageFile" type="file" accept="image/*">
         </div>
         <div class="wide">
           <label>DESCRIPTION</label>
@@ -198,6 +215,60 @@ const API = "https://impact-realty-api.onrender.com";
 const $ = id => document.getElementById(id);
 let token = sessionStorage.getItem("impact_realty_admin_token") || "";
 let projects = [];
+let uploadedGallery = [];
+
+$("cloudName").value = sessionStorage.getItem("impact_cloud_name") || "";
+$("uploadPreset").value = sessionStorage.getItem("impact_upload_preset") || "";
+
+$("saveUploadSettings").onclick = () => {
+  sessionStorage.setItem("impact_cloud_name", $("cloudName").value.trim());
+  sessionStorage.setItem("impact_upload_preset", $("uploadPreset").value.trim());
+  status("uploadSettingsStatus", "Upload settings saved in this browser.");
+};
+
+async function uploadImage(file) {
+  const cloudName = $("cloudName").value.trim();
+  const preset = $("uploadPreset").value.trim();
+  if (!cloudName || !preset) throw new Error("Enter and save your Cloudinary cloud name and unsigned preset first.");
+  if (!file || !file.type.startsWith("image/")) throw new Error("Choose a valid image file.");
+  if (file.size > 10 * 1024 * 1024) throw new Error("Each image must be 10 MB or smaller.");
+  const form = new FormData();
+  form.append("file", file);
+  form.append("upload_preset", preset);
+  const response = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(cloudName) + "/image/upload", {
+    method:"POST", body:form
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.secure_url) throw new Error(result.error?.message || "Image upload failed.");
+  return result.secure_url;
+}
+
+$("coverImageFile").onchange = async () => {
+  const file = $("coverImageFile").files[0];
+  if (!file) return;
+  status("projectStatusMessage", "Uploading cover image...");
+  try {
+    $("coverImage").value = await uploadImage(file);
+    status("projectStatusMessage", "Cover image uploaded. Save the project to keep it.");
+  } catch (error) { status("projectStatusMessage", error.message); }
+};
+
+$("galleryFiles").onchange = async () => {
+  const files = [...$("galleryFiles").files];
+  if (!files.length) return;
+  status("projectStatusMessage", "Uploading " + files.length + " gallery image(s)...");
+  try {
+    for (const file of files) {
+      const url = await uploadImage(file);
+      const name = file.name.replace(/\\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "Project photo";
+      uploadedGallery.push({name, url});
+      const line = name + " | " + url;
+      $("gallery").value += ($("gallery").value.trim() ? "\\n" : "") + line;
+    }
+    status("projectStatusMessage", "Gallery uploads complete. Save the project to keep them.");
+  } catch (error) { status("projectStatusMessage", error.message); }
+  $("galleryFiles").value = "";
+};
 
 async function request(path, options = {}) {
   const headers = {...(options.headers || {})};
@@ -261,8 +332,18 @@ function addAmenity(data = {}) {
     <textarea class="aDescription" rows="2" placeholder="Describe this facility...">${esc(data.description || "")}</textarea>
     <label>AMENITY IMAGE URL</label>
     <input class="aImage" type="url" placeholder="https://..." value="${esc(data.image || "")}">
+    <label>OR UPLOAD AMENITY PHOTO</label>
+    <input class="aImageFile" type="file" accept="image/*">
   `;
   item.querySelector(".remove").onclick = () => item.remove();
+  item.querySelector(".aImageFile").onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      item.querySelector(".aImage").value = await uploadImage(file);
+      status("projectStatusMessage", "Amenity photo uploaded. Save the project to keep it.");
+    } catch (error) { status("projectStatusMessage", error.message); }
+  };
   $("amenities").appendChild(item);
 }
 
@@ -278,6 +359,9 @@ function resetProjectForm() {
   $("projectForm").reset();
   $("projectId").value = "";
   $("amenities").innerHTML = "";
+  uploadedGallery = [];
+  $("coverImageFile").value = "";
+  $("galleryFiles").value = "";
   $("projectFormTitle").textContent = "Create a project";
   $("saveProject").textContent = "Save project";
   status("projectStatusMessage", "");
@@ -406,6 +490,16 @@ async function deleteProject(id) {
     alert(error.message);
   }
 }
+
+$("flatImageFile").onchange = async () => {
+  const file = $("flatImageFile").files[0];
+  if (!file) return;
+  status("flatStatusMessage", "Uploading flat image...");
+  try {
+    $("flatImage").value = await uploadImage(file);
+    status("flatStatusMessage", "Flat image uploaded. Add the flat to save it.");
+  } catch (error) { status("flatStatusMessage", error.message); }
+};
 
 $("flatProject").onchange = loadFlats;
 
