@@ -606,23 +606,11 @@ td strong { color:#f2eddf; }
           <input id="pArea" maxlength="40" placeholder="780 sq. ft.">
         </div>
 
-        <div class="field wide">
-          <label for="pImage">PROPERTY IMAGE URL</label>
-          <input id="pImage" type="url" placeholder="Image URL will appear here after upload">
-        </div>
+        <input id="pImage" type="hidden">
         <div class="field wide">
           <label for="pImageFile">UPLOAD PROPERTY IMAGE FROM YOUR DEVICE</label>
           <input id="pImageFile" type="file" accept="image/*">
           <small style="color:var(--muted)">Choose an image (maximum 10 MB). It will upload and fill the image URL automatically.</small>
-        </div>
-        <div class="field wide" style="border:1px solid var(--line);padding:12px">
-          <strong style="font-size:11px;color:var(--gold-light)">IMAGE UPLOAD SETTINGS (ONE-TIME SETUP PER BROWSER SESSION)</strong>
-          <label for="propertyCloudName">CLOUDINARY CLOUD NAME</label>
-          <input id="propertyCloudName" placeholder="Your Cloudinary cloud name">
-          <label for="propertyUploadPreset">UNSIGNED UPLOAD PRESET</label>
-          <input id="propertyUploadPreset" placeholder="Your unsigned upload preset">
-          <button class="mini" type="button" id="savePropertyUploadSettings">Save upload settings</button>
-          <small id="propertyUploadSettingsMessage" style="color:var(--muted)"></small>
         </div>
 
         <div class="field wide">
@@ -659,19 +647,18 @@ let adminToken = sessionStorage.getItem("impact_realty_admin_token") || "";
 let properties = [];
 let enquiries = [];
 
-$("propertyCloudName").value = sessionStorage.getItem("impact_property_cloud_name") || "";
-$("propertyUploadPreset").value = sessionStorage.getItem("impact_property_upload_preset") || "";
-
-$("savePropertyUploadSettings").addEventListener("click", () => {
-  sessionStorage.setItem("impact_property_cloud_name", $("propertyCloudName").value.trim());
-  sessionStorage.setItem("impact_property_upload_preset", $("propertyUploadPreset").value.trim());
-  $("propertyUploadSettingsMessage").textContent = "Settings saved for this browser session.";
-});
+// Preserve previously saved upload settings when the old setup panel is removed.
+const savedCloudName = localStorage.getItem("impact_property_cloud_name") ||
+  sessionStorage.getItem("impact_property_cloud_name") || "";
+const savedUploadPreset = localStorage.getItem("impact_property_upload_preset") ||
+  sessionStorage.getItem("impact_property_upload_preset") || "";
+if (savedCloudName) localStorage.setItem("impact_property_cloud_name", savedCloudName);
+if (savedUploadPreset) localStorage.setItem("impact_property_upload_preset", savedUploadPreset);
 
 async function uploadPropertyImage(file) {
-  const cloudName = $("propertyCloudName").value.trim();
-  const preset = $("propertyUploadPreset").value.trim();
-  if (!cloudName || !preset) throw new Error("Enter your Cloudinary cloud name and unsigned upload preset first.");
+  const cloudName = localStorage.getItem("impact_property_cloud_name") || "";
+  const preset = localStorage.getItem("impact_property_upload_preset") || "";
+  if (!cloudName || !preset) throw new Error("Image upload is not configured on this browser. Your previous Cloudinary settings must be saved before using device upload.");
   if (!file || !file.type.startsWith("image/")) throw new Error("Please choose a valid image file.");
   if (file.size > 10 * 1024 * 1024) throw new Error("Image must be 10 MB or smaller.");
 
