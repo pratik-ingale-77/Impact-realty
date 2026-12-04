@@ -70,17 +70,6 @@ th{color:var(--light);font-size:10px}
   </section>
 
   <section class="panel">
-    <h2>Image upload settings</h2>
-    <p class="muted">Set your Cloudinary cloud name and unsigned upload preset once per browser. These are public upload settings, not account passwords or API secrets.</p>
-    <div class="grid">
-      <div><label>CLOUDINARY CLOUD NAME</label><input id="cloudName" placeholder="your-cloud-name"></div>
-      <div><label>UNSIGNED UPLOAD PRESET</label><input id="uploadPreset" placeholder="impact-realty-uploads"></div>
-    </div>
-    <button type="button" class="btn ghost" id="saveUploadSettings">Save upload settings</button>
-    <p class="status" id="uploadSettingsStatus"></p>
-  </section>
-
-  <section class="panel">
     <h2 id="projectFormTitle">Create a project</h2>
     <form id="projectForm">
       <input type="hidden" id="projectId">
@@ -230,18 +219,9 @@ let token = sessionStorage.getItem("impact_realty_admin_token") || "";
 let projects = [];
 let uploadedGallery = [];
 
-$("cloudName").value = sessionStorage.getItem("impact_cloud_name") || "";
-$("uploadPreset").value = sessionStorage.getItem("impact_upload_preset") || "";
-
-$("saveUploadSettings").onclick = () => {
-  sessionStorage.setItem("impact_cloud_name", $("cloudName").value.trim());
-  sessionStorage.setItem("impact_upload_preset", $("uploadPreset").value.trim());
-  status("uploadSettingsStatus", "Upload settings saved in this browser.");
-};
-
 async function uploadImage(file) {
-  const cloudName = $("cloudName").value.trim();
-  const preset = $("uploadPreset").value.trim();
+  const cloudName = sessionStorage.getItem("impact_cloud_name") || "";
+  const preset = sessionStorage.getItem("impact_upload_preset") || "";
   if (!cloudName || !preset) throw new Error("Enter and save your Cloudinary cloud name and unsigned preset first.");
   if (!file || !file.type.startsWith("image/")) throw new Error("Choose a valid image file.");
   if (file.size > 10 * 1024 * 1024) throw new Error("Each image must be 10 MB or smaller.");
