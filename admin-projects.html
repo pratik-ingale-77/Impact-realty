@@ -220,19 +220,25 @@ let projects = [];
 let uploadedGallery = [];
 
 async function uploadImage(file) {
-  const cloudName = sessionStorage.getItem("impact_cloud_name") || "";
-  const preset = sessionStorage.getItem("impact_upload_preset") || "";
-  if (!cloudName || !preset) throw new Error("Enter and save your Cloudinary cloud name and unsigned preset first.");
   if (!file || !file.type.startsWith("image/")) throw new Error("Choose a valid image file.");
   if (file.size > 10 * 1024 * 1024) throw new Error("Each image must be 10 MB or smaller.");
+
+  const signed = await request("/api/admin/cloudinary-signature");
   const form = new FormData();
   form.append("file", file);
-  form.append("upload_preset", preset);
-  const response = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(cloudName) + "/image/upload", {
-    method:"POST", body:form
-  });
+  form.append("api_key", signed.apiKey);
+  form.append("timestamp", String(signed.timestamp));
+  form.append("folder", signed.folder);
+  form.append("signature", signed.signature);
+
+  const response = await fetch(
+    "https://api.cloudinary.com/v1_1/" + encodeURIComponent(signed.cloudName) + "/image/upload",
+    {method:"POST", body:form}
+  );
   const result = await response.json().catch(() => ({}));
-  if (!response.ok || !result.secure_url) throw new Error(result.error?.message || "Image upload failed.");
+  if (!response.ok || !result.secure_url) {
+    throw new Error(result.error?.message || "Image upload failed.");
+  }
   return result.secure_url;
 }
 
