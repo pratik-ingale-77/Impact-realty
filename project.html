@@ -27,7 +27,7 @@ h1{font-size:clamp(42px,7vw,70px);margin:12px 0}
 .body h3{font-size:21px;margin:5px 0 10px}
 .tag{color:var(--gold);font-size:10px;letter-spacing:1px}
 .price{color:var(--light);font-weight:bold}
-.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.gallery-group{margin:22px 0 30px}.gallery-heading{font-size:22px;color:var(--light);margin:0 0 14px}
 .gallery img,.amenity img{width:100%;height:190px;object-fit:cover}
 .amenity{background:var(--panel);border:1px solid var(--line);padding:12px}
 .amenity h3{margin:8px 0}
@@ -139,18 +139,29 @@ async function loadProject() {
     }
 
     const galleryItems = (project.gallery || []).map(item => ({
+      category: typeof item === "string" ? "Project Photos" : (item.category || "Project Photos"),
       name: typeof item === "string" ? "" : (item.name || ""),
       url: safeUrl(typeof item === "string" ? item : item.url)
     })).filter(item => item.url);
     if (cover && !galleryItems.some(item => item.url === cover)) {
-      galleryItems.unshift({name:"Project cover", url:cover});
+      galleryItems.unshift({category:"Building Exterior", name:"Project cover", url:cover});
     }
 
+    const galleryGroups = galleryItems.reduce((groups, item) => {
+      (groups[item.category] ||= []).push(item);
+      return groups;
+    }, {});
     $("gallery").innerHTML = galleryItems.length
-      ? galleryItems.map(item => `<figure style="margin:0">
-          <img src="${esc(item.url)}" alt="${esc(item.name || project.name + " project photo")}" loading="lazy">
-          ${item.name ? `<figcaption class="muted" style="padding:6px 2px">${esc(item.name)}</figcaption>` : ""}
-        </figure>`).join("")
+      ? Object.entries(galleryGroups).map(([category, items]) => `
+          <section class="gallery-group">
+            <h3 class="gallery-heading">${esc(category)}</h3>
+            <div class="gallery">
+              ${items.map(item => `<figure style="margin:0">
+                <img src="${esc(item.url)}" alt="${esc(item.name || category + " photo")}" loading="lazy">
+                ${item.name ? `<figcaption class="muted" style="padding:6px 2px">${esc(item.name)}</figcaption>` : ""}
+              </figure>`).join("")}
+            </div>
+          </section>`).join("")
       : '<div class="empty">Project photos will be added soon.</div>';
 
     const amenities = project.amenities || [];

@@ -117,8 +117,21 @@ th{color:var(--light);font-size:10px}
           <textarea id="projectDescription" rows="3" placeholder="Describe the project..."></textarea>
         </div>
         <div class="wide">
-          <label>GALLERY IMAGE URLS (ONE URL PER LINE)</label>
-          <textarea id="gallery" rows="3" placeholder="Paste image URLs, one per line. For a label use: Gym | https://..."></textarea>
+          <label>GALLERY CATEGORY FOR NEXT UPLOAD</label>
+          <select id="galleryCategory">
+            <option>Building Exterior</option>
+            <option>Gym</option>
+            <option>Indoor Play Area</option>
+            <option>Indoor Activity Area</option>
+            <option>Sitting Area</option>
+            <option>Garden</option>
+            <option>Swimming Pool</option>
+            <option>Lobby</option>
+            <option>Other</option>
+          </select>
+          <label>GALLERY IMAGE ENTRIES</label>
+          <textarea id="gallery" rows="4" placeholder="One per line: Category | Photo name | https://image-url"></textarea>
+          <p class="muted">Choose a category before uploading. You can add more photos to the same project later; photos will stay grouped by category on its public page.</p>
           <label>UPLOAD GALLERY PHOTOS (NAMES COME FROM FILE NAMES)</label>
           <input id="galleryFiles" type="file" accept="image/*" multiple>
         </div>
@@ -261,8 +274,9 @@ $("galleryFiles").onchange = async () => {
     for (const file of files) {
       const url = await uploadImage(file);
       const name = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "Project photo";
-      uploadedGallery.push({name, url});
-      const line = name + " | " + url;
+      const category = $("galleryCategory").value || "Other";
+      uploadedGallery.push({category, name, url});
+      const line = category + " | " + name + " | " + url;
       $("gallery").value += ($("gallery").value.trim() ? "\n" : "") + line;
     }
     status("projectStatusMessage", "Gallery uploads complete. Save the project to keep them.");
@@ -390,10 +404,14 @@ $("projectForm").onsubmit = async event => {
     gallery:$("gallery").value.split("\n").map(line => {
       const value = line.trim();
       if (!value) return null;
-      const separator = value.indexOf(" | ");
-      return separator > 0
-        ? {name:value.slice(0, separator).trim(), url:value.slice(separator + 3).trim()}
-        : value;
+      const parts = value.split(" | ").map(part => part.trim());
+      if (parts.length >= 3) {
+        return {category:parts[0], name:parts[1], url:parts.slice(2).join(" | ")};
+      }
+      if (parts.length === 2) {
+        return {name:parts[0], url:parts[1]};
+      }
+      return value;
     }).filter(Boolean),
     amenities:readAmenities()
   };
@@ -470,7 +488,9 @@ function editProject(id) {
   $("projectStatus").value = project.status || "Under Construction";
   $("coverImage").value = project.coverImage || "";
   $("projectDescription").value = project.description || "";
-  $("gallery").value = (project.gallery || []).map(item => typeof item === "string" ? item : `${item.name || "Project photo"} | ${item.url || ""}`).join("\n");
+  $("gallery").value = (project.gallery || []).map(item => typeof item === "string" ? item : item.category
+    ? `${item.category} | ${item.name || "Project photo"} | ${item.url || ""}`
+    : `${item.name || "Project photo"} | ${item.url || ""}`).join("\n");
   $("amenities").innerHTML = "";
   (project.amenities || []).forEach(addAmenity);
 
