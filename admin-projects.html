@@ -218,10 +218,29 @@ async function request(path, options = {}) {
   if (token) headers.Authorization = "Bearer " + token;
   if (options.body) headers["Content-Type"] = "application/json";
 
-  const response = await fetch(API + path, {...options, headers});
-  const data = await response.json().catch(() => ({}));
+  let response;
+  try {
+    response = await fetch(API + path, {...options, headers});
+  } catch (error) {
+    throw new Error("Cannot connect to the Impact Realty server. Please check your internet connection and try again. (" + (error.message || "Network error") + ")");
+  }
 
-  if (!response.ok) throw new Error(data.message || "Request failed");
+  const responseText = await response.text();
+  let data = {};
+  try {
+    data = responseText ? JSON.parse(responseText) : {};
+  } catch {
+    data = {};
+  }
+
+  if (!response.ok) {
+    if (response.status === 401 && path !== "/api/admin/login") {
+      throw new Error("Your admin session may have expired. Please log out and sign in again.");
+    }
+    const detail = data.message || responseText.slice(0, 240) || response.statusText;
+    throw new Error("Server error (HTTP " + response.status + "): " + detail);
+  }
+
   return data;
 }
 
