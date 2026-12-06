@@ -129,7 +129,7 @@ app.post("/api/uploads", adminOnly, upload.single("image"), async (req, res) => 
     });
     stream.end(req.file.buffer);
     stream.on("error", error => res.status(500).json({ message: "Image upload failed: " + error.message }));
-    stream.on("finish", file => res.status(201).json({ id: String(file._id), url: "/api/uploads/" + file._id }));
+    stream.on("finish", () => res.status(201).json({ id: String(stream.id), url: "/api/uploads/" + stream.id }));
   } catch (error) {
     res.status(500).json({ message: "Image upload failed: " + error.message });
   }
