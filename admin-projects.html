@@ -375,8 +375,8 @@ $("galleryFiles").addEventListener("change", async () => {
   try {
     for (const file of files) {
       const url = await uploadImage(file);
-      const line = category + " | " + file.name.replace(/\\.[^.]+$/, "") + " | " + url;
-      $("gallery").value += ($("gallery").value.trim() ? "\\n" : "") + line;
+      const line = category + " | " + file.name.replace(/\.[^.]+$/, "") + " | " + url;
+      $("gallery").value += ($("gallery").value.trim() ? "\n" : "") + line;
     }
     status("galleryUploadStatus", files.length + " image(s) uploaded successfully.");
   } catch (error) {
