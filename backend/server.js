@@ -101,6 +101,57 @@ app.get("/", (req, res) => {
   res.json({ message: "Impact Realty API is running" });
 });
 
+// IMAGE STORAGE: MongoDB GridFS
+const multer = require("multer");
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 8 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+    if (!allowed.includes(file.mimetype)) return cb(new Error("Only JPG, PNG, WEBP or GIF images are allowed."));
+    cb(null, true);
+  }
+});
+
+function imageBucket() {
+  if (!mongoose.connection.db) throw new Error("Database is not connected");
+  return new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: "impactImages" });
+}
+
+// ADMIN: UPLOAD IMAGE DIRECTLY FROM DEVICE
+app.post("/api/uploads", adminOnly, upload.single("image"), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ message: "Choose an image first." });
+    const bucket = imageBucket();
+    const stream = bucket.openUploadStream(req.file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_"), {
+      contentType: req.file.mimetype,
+      metadata: { uploadedAt: new Date() }
+    });
+    stream.end(req.file.buffer);
+    stream.on("error", error => res.status(500).json({ message: "Image upload failed: " + error.message }));
+    stream.on("finish", file => res.status(201).json({ id: String(file._id), url: "/api/uploads/" + file._id }));
+  } catch (error) {
+    res.status(500).json({ message: "Image upload failed: " + error.message });
+  }
+});
+
+// PUBLIC: SERVE STORED IMAGE
+app.get("/api/uploads/:id", (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).end();
+    const bucket = imageBucket();
+    const id = new mongoose.mongo.ObjectId(req.params.id);
+    bucket.find({ _id: id }).toArray((error, files) => {
+      if (error || !files.length) return res.status(404).end();
+      res.set("Content-Type", files[0].contentType || "application/octet-stream");
+      res.set("Cache-Control", "public, max-age=31536000, immutable");
+      bucket.openDownloadStream(id).on("error", () => res.destroy()).pipe(res);
+    });
+  } catch (error) {
+    res.status(500).end();
+  }
+});
+
 // ADMIN LOGIN
 app.post("/api/admin/login", (req, res) => {
   const { email, password } = req.body || {};
