@@ -256,7 +256,7 @@ function status(id, message) {
 
 async function uploadImage(file) {
   if (!file) return "";
-  if (!/^image\\/(jpeg|png|webp|gif)$/.test(file.type)) throw new Error("Choose a JPG, PNG, WEBP or GIF image.");
+  if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) throw new Error("Choose a JPG, PNG, WEBP or GIF image.");
   if (file.size > 8 * 1024 * 1024) throw new Error("Image must be smaller than 8 MB.");
   const form = new FormData();
   form.append("image", file);
