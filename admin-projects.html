@@ -96,8 +96,10 @@ th{color:var(--light);font-size:10px}
           </select>
         </div>
         <div>
-          <label>COVER IMAGE URL</label>
-          <input id="coverImage" type="url" placeholder="https://...">
+          <label>PROJECT COVER IMAGE</label>
+          <input id="coverImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+          <input id="coverImage" type="hidden">
+          <p class="muted upload-status" id="coverUploadStatus">Choose an image from your computer.</p>
 </div>
         <div class="wide">
           <label>PROJECT DESCRIPTION</label>
@@ -116,9 +118,11 @@ th{color:var(--light);font-size:10px}
             <option>Lobby</option>
             <option>Other</option>
           </select>
-          <label>GALLERY IMAGE ENTRIES</label>
-          <textarea id="gallery" rows="4" placeholder="One per line: Category | Photo name | https://image-url"></textarea>
-          <p class="muted">Choose a category before uploading. You can add more photos to the same project later; photos will stay grouped by category on its public page.</p>
+          <label>UPLOAD GALLERY PHOTOS</label>
+          <input id="galleryFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+          <p class="muted upload-status" id="galleryUploadStatus">Select one or more photos. They will use the category selected above.</p>
+          <textarea id="gallery" rows="4" placeholder="Uploaded gallery photos will appear here. Existing image entries are preserved."></textarea>
+          <p class="muted">Photos are uploaded directly from your computer and grouped by category on the public project page.</p>
 </div>
       </div>
 
@@ -188,8 +192,10 @@ th{color:var(--light);font-size:10px}
           <input id="flatArea" placeholder="780 sq. ft.">
         </div>
         <div>
-          <label>FLAT IMAGE URL</label>
-          <input id="flatImage" type="url" placeholder="https://...">
+          <label>FLAT IMAGE</label>
+          <input id="flatImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+          <input id="flatImage" type="hidden">
+          <p class="muted upload-status" id="flatUploadStatus">Choose an image from your computer.</p>
 </div>
         <div class="wide">
           <label>DESCRIPTION</label>
@@ -248,6 +254,40 @@ function status(id, message) {
   $(id).textContent = message;
 }
 
+async function uploadImage(file) {
+  if (!file) return "";
+  if (!/^image\\/(jpeg|png|webp|gif)$/.test(file.type)) throw new Error("Choose a JPG, PNG, WEBP or GIF image.");
+  if (file.size > 8 * 1024 * 1024) throw new Error("Image must be smaller than 8 MB.");
+  const form = new FormData();
+  form.append("image", file);
+  const response = await fetch(API + "/api/uploads", {
+    method: "POST",
+    headers: token ? {Authorization: "Bearer " + token} : {},
+    body: form
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || "Image upload failed.");
+  return API + data.url;
+}
+
+function wireImagePicker(input, urlInput, preview) {
+  input.addEventListener("change", async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const label = input.parentElement.querySelector(".upload-status");
+    if (label) label.textContent = "Uploading image...";
+    try {
+      const url = await uploadImage(file);
+      urlInput.value = url;
+      if (preview) preview.src = url;
+      if (label) label.textContent = "Image uploaded successfully.";
+    } catch (error) {
+      if (label) label.textContent = error.message;
+      input.value = "";
+    }
+  });
+}
+
 function showDashboard() {
   $("loginPanel").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
@@ -292,11 +332,28 @@ function addAmenity(data = {}) {
     <input class="aName" required placeholder="Gymnasium" value="${esc(data.name || "")}">
     <label>DESCRIPTION</label>
     <textarea class="aDescription" rows="2" placeholder="Describe this facility...">${esc(data.description || "")}</textarea>
-    <label>AMENITY IMAGE URL</label>
-    <input class="aImage" type="url" placeholder="https://..." value="${esc(data.image || "")}">
+    <label>AMENITY IMAGE</label>
+    <input class="aImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+    <input class="aImage" type="hidden" value="${esc(data.image || "")}">
+    <p class="muted upload-status">Choose an image from your computer.</p>
 `;
   item.querySelector(".remove").onclick = () => item.remove();
   $("amenities").appendChild(item);
+  const fileInput = item.querySelector(".aImageFile");
+  const urlInput = item.querySelector(".aImage");
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    const message = item.querySelector(".upload-status");
+    message.textContent = "Uploading image...";
+    try {
+      urlInput.value = await uploadImage(file);
+      message.textContent = "Image uploaded successfully.";
+    } catch (error) {
+      message.textContent = error.message;
+      fileInput.value = "";
+    }
+  });
 }
 
 function esc(value) {
@@ -306,6 +363,29 @@ function esc(value) {
 }
 
 $("addAmenity").onclick = () => addAmenity();
+
+wireImagePicker($("coverImageFile"), $("coverImage"), null);
+wireImagePicker($("flatImageFile"), $("flatImage"), null);
+
+$("galleryFiles").addEventListener("change", async () => {
+  const files = [...($("galleryFiles").files || [])];
+  if (!files.length) return;
+  status("galleryUploadStatus", "Uploading " + files.length + " image(s)...");
+  const category = $("galleryCategory").value;
+  try {
+    for (const file of files) {
+      const url = await uploadImage(file);
+      const line = category + " | " + file.name.replace(/\\.[^.]+$/, "") + " | " + url;
+      $("gallery").value += ($("gallery").value.trim() ? "\\n" : "") + line;
+    }
+    status("galleryUploadStatus", files.length + " image(s) uploaded successfully.");
+  } catch (error) {
+    status("galleryUploadStatus", error.message);
+  } finally {
+    $("galleryFiles").value = "";
+  }
+});
+
 
 function resetProjectForm() {
   $("projectForm").reset();
@@ -423,6 +503,7 @@ function editProject(id) {
   $("projectLocation").value = project.location || "";
   $("projectStatus").value = project.status || "Under Construction";
   $("coverImage").value = project.coverImage || "";
+  $("coverImageFile").value = "";
   $("projectDescription").value = project.description || "";
   $("gallery").value = (project.gallery || []).map(item => typeof item === "string" ? item : item.category
     ? `${item.category} | ${item.name || "Project photo"} | ${item.url || ""}`
