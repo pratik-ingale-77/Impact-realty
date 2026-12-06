@@ -136,17 +136,16 @@ app.post("/api/uploads", adminOnly, upload.single("image"), async (req, res) => 
 });
 
 // PUBLIC: SERVE STORED IMAGE
-app.get("/api/uploads/:id", (req, res) => {
+app.get("/api/uploads/:id", async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).end();
     const bucket = imageBucket();
     const id = new mongoose.mongo.ObjectId(req.params.id);
-    bucket.find({ _id: id }).toArray((error, files) => {
-      if (error || !files.length) return res.status(404).end();
-      res.set("Content-Type", files[0].contentType || "application/octet-stream");
-      res.set("Cache-Control", "public, max-age=31536000, immutable");
-      bucket.openDownloadStream(id).on("error", () => res.destroy()).pipe(res);
-    });
+    const files = await bucket.find({ _id: id }).toArray();
+    if (!files.length) return res.status(404).end();
+    res.set("Content-Type", files[0].contentType || "application/octet-stream");
+    res.set("Cache-Control", "public, max-age=31536000, immutable");
+    bucket.openDownloadStream(id).on("error", () => res.destroy()).pipe(res);
   } catch (error) {
     res.status(500).end();
   }
