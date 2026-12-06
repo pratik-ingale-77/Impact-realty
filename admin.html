@@ -605,8 +605,10 @@ td strong { color:#f2eddf; }
         </div>
 
         <div class="field wide">
-          <label for="pImage">PROPERTY IMAGE URL</label>
-          <input id="pImage" type="url" placeholder="https://...">
+          <label for="pImageFile">PROPERTY IMAGE</label>
+          <input id="pImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+          <input id="pImage" type="hidden">
+          <small id="pImageUploadStatus" style="color:var(--muted)">Choose an image from your computer. Max 8 MB.</small>
         </div>
 
         <div class="field wide">
@@ -692,6 +694,35 @@ function notify(message) {
     3000
   );
 }
+
+async function uploadAdminImage(file) {
+  if (!file) return "";
+  if (!/^image\\/(jpeg|png|webp|gif)$/.test(file.type)) throw new Error("Choose a JPG, PNG, WEBP or GIF image.");
+  if (file.size > 8 * 1024 * 1024) throw new Error("Image must be smaller than 8 MB.");
+  const form = new FormData();
+  form.append("image", file);
+  const response = await fetch(API_BASE + "/api/uploads", {
+    method:"POST",
+    headers:adminToken ? {Authorization:"Bearer " + adminToken} : {},
+    body:form
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || "Image upload failed.");
+  return API_BASE + data.url;
+}
+
+$("pImageFile").addEventListener("change", async () => {
+  const file = $("pImageFile").files && $("pImageFile").files[0];
+  if (!file) return;
+  $("pImageUploadStatus").textContent = "Uploading image...";
+  try {
+    $("pImage").value = await uploadAdminImage(file);
+    $("pImageUploadStatus").textContent = "Image uploaded successfully.";
+  } catch (error) {
+    $("pImageUploadStatus").textContent = error.message;
+    $("pImageFile").value = "";
+  }
+});
 
 async function request(path, options = {}) {
   const headers = {...(options.headers || {})};
@@ -992,6 +1023,9 @@ $("enquiryFilter").addEventListener("change", renderEnquiries);
 function openAddProperty() {
   $("propertyForm").reset();
   $("propertyId").value = "";
+  $("pImage").value = "";
+  $("pImageFile").value = "";
+  $("pImageUploadStatus").textContent = "Choose an image from your computer. Max 8 MB.";
   $("modalTitle").textContent = "Add property";
   $("propertyMessage").textContent = "";
   $("propertyModal").classList.add("show");
@@ -1015,6 +1049,8 @@ function editProperty(id) {
   $("pBhk").value = property.bhk || "";
   $("pArea").value = property.area || "";
   $("pImage").value = property.image || "";
+  $("pImageFile").value = "";
+  $("pImageUploadStatus").textContent = property.image ? "Existing image retained. Choose another to replace it." : "Choose an image from your computer. Max 8 MB.";
   $("pDescription").value = property.description || "";
   $("pFeatured").checked = Boolean(property.featured);
 
