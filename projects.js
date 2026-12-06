@@ -37,15 +37,16 @@ function renderProjectGroups(projects) {
   host.innerHTML = projects.map(project => {
     const image = safeProjectImage(project.coverImage);
 
-    const imageStyle = image
-      ? `background-image:url("${escapeProjectHTML(image)}")`
-      : "background:linear-gradient(135deg,#302718,#11120f)";
+    const imageMarkup = image
+      ? `<img class="project-cover-img" src="${escapeProjectHTML(image)}" alt="${escapeProjectHTML(project.name)} cover image" loading="lazy" onerror="this.style.display='none'">`
+      : "";
 
     const flatCount = Number(project.flatCount || 0);
 
     return `
       <article class="card">
-        <div class="photo" style="${imageStyle}">
+        <div class="photo">
+          ${imageMarkup}
           <span class="tag">
             ${escapeProjectHTML(project.status || "PROJECT")}
           </span>
