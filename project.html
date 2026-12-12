@@ -28,7 +28,14 @@ h1{font-size:clamp(42px,7vw,70px);margin:12px 0}
 .tag{color:var(--gold);font-size:10px;letter-spacing:1px}
 .price{color:var(--light);font-weight:bold}
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.gallery-group{margin:22px 0 30px}.gallery-heading{font-size:22px;color:var(--light);margin:0 0 14px}
-.gallery img,.amenity img{width:100%;height:190px;object-fit:cover}
+.gallery img,.amenity img{width:100%;height:190px;object-fit:cover;cursor:zoom-in;transition:transform .2s ease}
+.gallery img:hover,.amenity img:hover{transform:scale(1.02)}
+.photo-image{cursor:zoom-in}
+.image-viewer{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.94);align-items:center;justify-content:center;padding:60px 20px 28px}
+.image-viewer.open{display:flex}
+.image-viewer img{display:block;max-width:min(1100px,100%);max-height:100%;object-fit:contain;border:1px solid #625337}
+.image-viewer-close{position:absolute;top:16px;right:20px;width:42px;height:42px;border:1px solid var(--gold);background:#17140d;color:var(--light);font-size:28px;cursor:pointer}
+.image-viewer-caption{position:absolute;left:20px;right:20px;bottom:12px;text-align:center;color:var(--text);font-size:13px}
 .amenity{background:var(--panel);border:1px solid var(--line);padding:12px}
 .amenity h3{margin:8px 0}
 .btn{display:inline-block;background:var(--gold);color:#17140d;padding:12px 16px;font-size:11px;font-weight:bold;margin-top:12px}
@@ -84,6 +91,12 @@ h1{font-size:clamp(42px,7vw,70px);margin:12px 0}
   </section>
 </main>
 
+<div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="Image preview">
+  <button class="image-viewer-close" id="imageViewerClose" type="button" aria-label="Close image preview">×</button>
+  <img id="imageViewerImage" alt="">
+  <div class="image-viewer-caption" id="imageViewerCaption"></div>
+</div>
+
 <script>
 const API = "https://impact-realty-api.onrender.com";
 const $ = id => document.getElementById(id);
@@ -108,6 +121,37 @@ function price(flat) {
   const n = Number(flat.price);
   return n > 0 ? "₹" + n.toLocaleString("en-IN") : "Price on request";
 }
+
+function openImageViewer(url, caption = "") {
+  const viewer = $("imageViewer");
+  const image = $("imageViewerImage");
+  image.src = url;
+  image.alt = caption || "Project image";
+  $("imageViewerCaption").textContent = caption;
+  viewer.classList.add("open");
+  document.body.style.overflow = "hidden";
+  $("imageViewerClose").focus();
+}
+
+function closeImageViewer() {
+  $("imageViewer").classList.remove("open");
+  $("imageViewerImage").src = "";
+  document.body.style.overflow = "";
+}
+
+$("imageViewerClose").addEventListener("click", closeImageViewer);
+$("imageViewer").addEventListener("click", event => {
+  if (event.target === $("imageViewer")) closeImageViewer();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && $("imageViewer").classList.contains("open")) {
+    closeImageViewer();
+  }
+});
+document.addEventListener("click", event => {
+  const image = event.target.closest("[data-preview-image]");
+  if (image) openImageViewer(image.dataset.previewImage, image.dataset.previewCaption || image.alt || "Project image");
+});
 
 async function loadProject() {
   const id = new URLSearchParams(location.search).get("id");
@@ -157,7 +201,7 @@ async function loadProject() {
             <h3 class="gallery-heading">${esc(category)}</h3>
             <div class="gallery">
               ${items.map(item => `<figure style="margin:0">
-                <img src="${esc(item.url)}" alt="${esc(item.name || category + " photo")}" loading="lazy">
+                <img src="${esc(item.url)}" alt="${esc(item.name || category + " photo")}" data-preview-image="${esc(item.url)}" data-preview-caption="${esc(item.name || category)}" loading="lazy">
                 ${item.name ? `<figcaption class="muted" style="padding:6px 2px">${esc(item.name)}</figcaption>` : ""}
               </figure>`).join("")}
             </div>
@@ -169,7 +213,7 @@ async function loadProject() {
       ? amenities.map(item => {
           const image = safeUrl(item.image);
           return `<article class="amenity">
-            ${image ? `<img src="${esc(image)}" alt="${esc(item.name)}" loading="lazy">` : ""}
+            ${image ? `<img src="${esc(image)}" alt="${esc(item.name)}" data-preview-image="${esc(image)}" data-preview-caption="${esc(item.name)}" loading="lazy">` : ""}
             <h3>${esc(item.name)}</h3>
             <p class="muted">${esc(item.description || "")}</p>
           </article>`;
@@ -181,7 +225,7 @@ async function loadProject() {
       ? flats.map(flat => {
           const image = safeUrl(flat.image);
           return `<article class="card">
-            <div class="photo" ${image ? `style="background-image:url('${esc(image)}')"` : ""}></div>
+            ${image ? `<img class="photo-image" src="${esc(image)}" alt="${esc(flat.title || "Flat photo")}" data-preview-image="${esc(image)}" data-preview-caption="${esc(flat.title || "Flat photo")}" style="width:100%;height:190px;object-fit:cover" loading="lazy">` : '<div class="photo"></div>'}
             <div class="body">
               <div class="tag">${esc(flat.status || "Available")}</div>
               <h3>${esc(flat.title)}</h3>
