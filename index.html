@@ -117,14 +117,15 @@ h1,h2,h3 {
   gap:12px;
 }
 
-.mark {
-  width:42px;
-  height:42px;
-  border:1px solid var(--gold);
-  display:grid;
-  place-items:center;
-  color:var(--gold2);
-  font:italic 22px Georgia;
+.brand-logo {
+  display:block;
+  width:106px;
+  height:64px;
+  object-fit:contain;
+  background:#fff;
+  border-radius:3px;
+  padding:2px;
+  flex-shrink:0;
 }
 
 .brand strong {
@@ -701,11 +702,8 @@ h1,h2,h3 {
 
 <header class="topbar">
   <a class="brand" href="#home">
-    <span class="mark">IR</span>
-    <span>
-      <strong>IMPACT <span>REALTY</span></strong>
-      <small>YOUR PROPERTY. OUR IMPACT.</small>
-    </span>
+    <img class="brand-logo" src="assets/impact-realty-logo.jpg" alt="Impact Realty logo">
+    <span><small>YOUR PROPERTY. OUR IMPACT.</small></span>
   </a>
 
   <button class="menu" id="menu" aria-label="Open navigation">☰</button>
@@ -1079,11 +1077,8 @@ h1,h2,h3 {
 <footer class="wrap footer">
 
   <a class="brand" href="#home">
-    <span class="mark">IR</span>
-    <span>
-      <strong>IMPACT <span>REALTY</span></strong>
-      <small>YOUR PROPERTY. OUR IMPACT.</small>
-    </span>
+    <img class="brand-logo" src="assets/impact-realty-logo.jpg" alt="Impact Realty logo">
+    <span><small>YOUR PROPERTY. OUR IMPACT.</small></span>
   </a>
 
   <span>Badlapur & Ambernath, Maharashtra</span>
