@@ -949,9 +949,11 @@ h1,h2,h3 {
 
 <!-- CINEMATIC HERO -->
 <section class="hero" id="home">
-  <video class="hero-video" id="heroVideo" autoplay muted playsinline preload="metadata"
+  <video class="hero-video" autoplay muted loop playsinline preload="metadata"
     poster="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=85"
-    aria-hidden="true"></video>
+    aria-hidden="true">
+    <source src="https://videos.pexels.com/video-files/40807486/40807486-hd_1920_1080_30fps.mp4" type="video/mp4">
+  </video>
   <div class="wrap">
     <div class="hero-content">
       <div class="hero-kicker">BADLAPUR · AMBERNATH · MAHARASHTRA</div>
@@ -978,55 +980,6 @@ h1,h2,h3 {
     <div class="hero-scroll">Scroll to explore</div>
   </div>
 </section>
-
-<script>
-/* Random premium property footage. The first clip is also the fallback. */
-(() => {
-  const video = document.getElementById("heroVideo");
-  if (!video) return;
-
-  const clips = [
-    "https://videos.pexels.com/video-files/40807486/40807486-hd_1920_1080_30fps.mp4",
-    "https://videos.pexels.com/video-files/40807487/40807487-hd_1920_1080_30fps.mp4",
-    "https://videos.pexels.com/video-files/40807457/40807457-hd_1920_1080_30fps.mp4",
-    "https://videos.pexels.com/video-files/38675652/38675652-hd_1920_1080_30fps.mp4",
-    "https://videos.pexels.com/video-files/39105127/39105127-hd_1920_1080_30fps.mp4"
-  ];
-
-  let previous = -1;
-  let failed = 0;
-
-  function playRandomClip() {
-    let next = Math.floor(Math.random() * clips.length);
-    if (clips.length > 1 && next === previous) next = (next + 1) % clips.length;
-    previous = next;
-    video.src = clips[next];
-    video.load();
-    const playAttempt = video.play();
-    if (playAttempt && typeof playAttempt.catch === "function") {
-      playAttempt.catch(() => {
-        // The poster remains visible if autoplay is blocked by the browser.
-      });
-    }
-  }
-
-  video.addEventListener("ended", () => {
-    failed = 0;
-    playRandomClip();
-  });
-
-  video.addEventListener("error", () => {
-    if (failed >= clips.length - 1) return;
-    failed += 1;
-    playRandomClip();
-  });
-
-  // Respect reduced-motion preferences and data-saving settings.
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const saveData = navigator.connection && navigator.connection.saveData;
-  if (!reduceMotion && !saveData) playRandomClip();
-})();
-</script>
 
 <!-- PROJECT LOCATION FILTER -->
 
