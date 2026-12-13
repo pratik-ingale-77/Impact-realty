@@ -693,6 +693,32 @@ h1,h2,h3 {
 
   .footer span:last-child { width:100%; }
 }
+
+
+/* SCROLL-DRIVEN INWARD REVEALS */
+.reveal-in {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    opacity 850ms cubic-bezier(.22,.7,.2,1),
+    transform 1050ms cubic-bezier(.22,.7,.2,1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-left { transform: translate3d(-76px, 0, 0); }
+.reveal-right { transform: translate3d(76px, 0, 0); }
+.reveal-up { transform: translate3d(0, 42px, 0); }
+.reveal-in.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 </style>
 </head>
 
@@ -1186,6 +1212,68 @@ $("leadForm").addEventListener("submit", async event => {
 <!-- LANGUAGE SYSTEM -->
 
 <script src="language.js"></script>
+
+
+
+<!-- SCROLL REVEAL: elements move inward from the outer edges as sections enter view -->
+<script>
+(() => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion || !("IntersectionObserver" in window)) return;
+
+  const addReveal = (element, direction, delay = 0) => {
+    if (!element || element.dataset.revealReady) return;
+    element.dataset.revealReady = "true";
+    element.classList.add("reveal-in", direction);
+    element.style.setProperty("--reveal-delay", delay + "ms");
+    observer.observe(element);
+  };
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+      } else {
+        // Reset after leaving the viewport so the reveal plays again on scroll-up.
+        entry.target.classList.remove("is-visible");
+      }
+    });
+  }, { threshold: 0.14, rootMargin: "0px 0px -7% 0px" });
+
+  // Two-column sections: the outer columns travel toward the centre.
+  document.querySelectorAll(".projectlayout, .aboutgrid, .contactgrid").forEach(layout => {
+    [...layout.children].forEach((child, index) => {
+      addReveal(child, index % 2 === 0 ? "reveal-left" : "reveal-right");
+    });
+  });
+
+  // Section headings enter from opposite sides.
+  document.querySelectorAll(".section-head").forEach(head => {
+    const children = [...head.children];
+    children.forEach((child, index) => {
+      addReveal(child, index === 0 ? "reveal-left" : "reveal-right");
+    });
+  });
+
+  // Cards and feature tiles alternate from the outside toward the centre.
+  document.querySelectorAll(".cards, .featuregrid").forEach(grid => {
+    [...grid.children].forEach((child, index) => {
+      addReveal(child, index % 2 === 0 ? "reveal-left" : "reveal-right",
+        (index % 3) * 90);
+    });
+  });
+
+  // Project list items arrive from the right in a gentle stagger.
+  document.querySelectorAll(".projectlist a").forEach((item, index) => {
+    addReveal(item, "reveal-right", index * 100);
+  });
+
+  // Main content blocks reveal upward for a softer transition.
+  document.querySelectorAll(".section.wrap:not(.projectlayout):not(.aboutgrid) > .eyebrow, .section.wrap:not(.projectlayout):not(.aboutgrid) > h2").forEach((item, index) => {
+    addReveal(item, "reveal-up", index * 70);
+  });
+})();
+</script>
 
 </body>
 </html>
