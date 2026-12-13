@@ -143,39 +143,126 @@ h1,h2,h3 {
   margin-top:4px;
 }
 
-.nav {
+.nav-actions {
   display:flex;
   align-items:center;
-  gap:25px;
-  font-size:11px;
-  color:#d4d0c5;
+  gap:13px;
 }
 
-.nav a:hover { color:var(--gold2); }
+.menu-trigger {
+  display:inline-flex;
+  align-items:center;
+  gap:13px;
+  padding:12px 15px;
+  border:1px solid #75603a;
+  background:#11120f;
+  color:var(--gold2);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1.5px;
+  transition:background .25s,border-color .25s;
+}
+.menu-trigger:hover,
+.menu-trigger[aria-expanded="true"] {
+  background:#252116;
+  border-color:var(--gold);
+}
+.menu-lines {
+  font-size:19px;
+  line-height:1;
+  letter-spacing:0;
+}
 
-/* ADMIN PANEL LINK */
-
-.nav .admin-link {
+.admin-link {
   color:var(--gold2);
   border:1px solid var(--gold);
-  padding:9px 12px;
+  padding:10px 12px;
+  font-size:10px;
   font-weight:700;
   letter-spacing:.4px;
   transition:.2s;
   white-space:nowrap;
 }
-
-.nav .admin-link:hover {
+.admin-link:hover {
   background:var(--gold);
   color:#17140d;
 }
 
-.menu {
+.nav-panel {
   display:none;
-  background:none;
-  border:0;
+  position:absolute;
+  top:calc(100% + 1px);
+  right:6%;
+  width:min(720px,88vw);
+  padding:27px 30px 30px;
+  background:#11120f;
+  border:1px solid #51432b;
+  border-top:2px solid var(--gold);
+  box-shadow:0 22px 55px #0009;
+  z-index:35;
+}
+.nav-panel.open {
+  display:block;
+  animation:navPanelIn .22s ease-out;
+}
+@keyframes navPanelIn {
+  from { opacity:0; transform:translateY(-9px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.nav-panel-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-bottom:19px;
+  margin-bottom:22px;
+  border-bottom:1px solid var(--line);
   color:var(--gold);
-  font-size:25px;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:2px;
+}
+.nav-close {
+  border:0;
+  background:transparent;
+  color:var(--cream);
+  font-size:24px;
+  line-height:1;
+  padding:0 3px;
+}
+.nav-panel-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:25px;
+}
+.nav-column {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:14px;
+}
+.nav-kicker {
+  color:#92866f;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:1.4px;
+  margin-bottom:5px;
+}
+.nav-column a {
+  color:#e8e2d5;
+  font:19px "Playfair Display",serif;
+  transition:color .2s,transform .2s;
+}
+.nav-column a:hover {
+  color:var(--gold2);
+  transform:translateX(4px);
+}
+.nav-panel-note {
+  margin-top:24px;
+  padding-top:17px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:.3px;
 }
 
 .langselect {
@@ -643,22 +730,26 @@ h1,h2,h3 {
     padding:0 5%;
   }
 
-  .menu { display:block; }
+  .nav-actions { gap:8px; }
+  .menu-trigger { padding:10px 11px; gap:8px; }
+  .menu-trigger > span:first-child { display:none; }
+  .admin-link { padding:9px 8px; font-size:9px; }
+  .langselect { padding:7px 5px; }
 
-  .nav {
-    display:none;
+  .nav-panel {
     position:absolute;
     top:70px;
-    left:0;
-    right:0;
-    background:#0b0c0a;
-    padding:22px 7%;
-    flex-direction:column;
-    align-items:stretch;
-    border-bottom:1px solid var(--line);
+    left:5%;
+    right:5%;
+    width:auto;
+    padding:22px;
+    max-height:calc(100vh - 85px);
+    overflow-y:auto;
   }
 
-  .nav.open { display:flex; }
+  .nav-panel-grid { grid-template-columns:1fr; gap:23px; }
+  .nav-column { gap:11px; }
+  .nav-column a { font-size:18px; }
 
   .hero {
     min-height:620px;
@@ -732,20 +823,42 @@ h1,h2,h3 {
     <span><small>YOUR PROPERTY. OUR IMPACT.</small></span>
   </a>
 
-  <button class="menu" id="menu" aria-label="Open navigation">☰</button>
-
-  <nav class="nav" id="nav">
-    <a href="#properties">Projects</a>
-    <a href="#projects">Our approach</a>
-    <a href="#about">About</a>
-    <a href="#contact">Contact</a>
+  <div class="nav-actions">
+    <button class="menu-trigger" id="menu" type="button" aria-label="Open website menu" aria-expanded="false" aria-controls="navPanel">
+      <span>EXPLORE</span><span class="menu-lines" aria-hidden="true">☰</span>
+    </button>
     <a href="admin.html" class="admin-link">Admin Panel ↗</a>
-
     <select class="langselect" id="language" aria-label="Language">
       <option value="en">EN</option>
       <option value="hi">हिन्दी</option>
       <option value="mr">मराठी</option>
     </select>
+  </div>
+
+  <nav class="nav-panel" id="navPanel" aria-hidden="true">
+    <div class="nav-panel-head">
+      <span>EXPLORE IMPACT REALTY</span>
+      <button class="nav-close" id="closeNav" type="button" aria-label="Close website menu">×</button>
+    </div>
+    <div class="nav-panel-grid">
+      <div class="nav-column">
+        <span class="nav-kicker">01 / ABOUT US</span>
+        <a href="#about">About Impact Realty</a>
+        <a href="#projects">Our Approach</a>
+      </div>
+      <div class="nav-column">
+        <span class="nav-kicker">02 / PROJECTS</span>
+        <a href="#properties">Featured Projects</a>
+        <a href="#properties">Explore All Projects</a>
+      </div>
+      <div class="nav-column">
+        <span class="nav-kicker">03 / GET IN TOUCH</span>
+        <a href="#contact">Contact Us</a>
+        <a href="tel:+918976689855">Call Our Team</a>
+        <a href="https://wa.me/918976689856" target="_blank" rel="noopener">WhatsApp ↗</a>
+      </div>
+    </div>
+    <div class="nav-panel-note">BADLAPUR · AMBERNATH · YOUR PROPERTY. OUR IMPACT.</div>
   </nav>
 </header>
 
@@ -1126,14 +1239,35 @@ const $ = id => document.getElementById(id);
 
 $("year").textContent = new Date().getFullYear();
 
-$("menu").addEventListener("click", () => {
-  $("nav").classList.toggle("open");
+const navPanel = $("navPanel");
+const menuButton = $("menu");
+
+function closeWebsiteMenu() {
+  navPanel.classList.remove("open");
+  navPanel.setAttribute("aria-hidden", "true");
+  menuButton.setAttribute("aria-expanded", "false");
+}
+
+menuButton.addEventListener("click", () => {
+  const isOpen = navPanel.classList.toggle("open");
+  navPanel.setAttribute("aria-hidden", String(!isOpen));
+  menuButton.setAttribute("aria-expanded", String(isOpen));
 });
 
-document.querySelectorAll("#nav a").forEach(link => {
-  link.addEventListener("click", () => {
-    $("nav").classList.remove("open");
-  });
+$("closeNav").addEventListener("click", closeWebsiteMenu);
+
+navPanel.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", closeWebsiteMenu);
+});
+
+document.addEventListener("click", event => {
+  if (!navPanel.contains(event.target) && !menuButton.contains(event.target)) {
+    closeWebsiteMenu();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeWebsiteMenu();
 });
 
 function toast(message) {
