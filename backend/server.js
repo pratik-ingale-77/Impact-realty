@@ -581,6 +581,9 @@ app.use((error, req, res, next) => {
       : "The image upload could not be processed.";
     return res.status(400).json({ message });
   }
+  if (error && error.message && error.message.startsWith("Only JPG, PNG, WEBP or GIF")) {
+    return res.status(400).json({ message: error.message });
+  }
   console.error("Unhandled API error:", error.message);
   return res.status(500).json({ message: "The server could not complete the request." });
 });
