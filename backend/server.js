@@ -61,8 +61,8 @@ const propertySchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const enquirySchema = new mongoose.Schema({
-  name: { type: String, default: "" },
-  phone: { type: String, default: "" },
+  name: { type: String, required: true },
+  phone: { type: String, required: true },
   email: String,
   interest: String,
   propertyId: {
@@ -396,9 +396,17 @@ app.delete("/api/properties/:id", adminOnly, async (req, res) => {
 // PUBLIC: SEND ENQUIRY
 app.post("/api/enquiries", async (req, res) => {
   try {
+    const { name, phone } = req.body || {};
+
+    if (!name || !phone) {
+      return res.status(400).json({
+        message: "Name and phone are required"
+      });
+    }
+
     const enquiry = await Enquiry.create({
-      name: "",
-      phone: "",
+      name,
+      phone,
       email: req.body.email,
       interest: req.body.interest,
       propertyId: req.body.propertyId || null,
