@@ -1161,6 +1161,16 @@ h1,h2,h3 {
       <input type="hidden" name="propertyId" id="leadPropertyId">
 
       <label class="field">
+        YOUR NAME
+        <input required name="name" placeholder="Enter your name">
+      </label>
+
+      <label class="field">
+        MOBILE NUMBER
+        <input required name="phone" type="tel" placeholder="Your mobile number">
+      </label>
+
+      <label class="field">
         PREFERRED CALLBACK TIME
         <select name="time">
           <option>Anytime</option>
@@ -1281,6 +1291,8 @@ $("leadForm").addEventListener("submit", async event => {
   const data = Object.fromEntries(new FormData(form));
 
   const payload = {
+    name: data.name.trim(),
+    phone: data.phone.trim(),
     interest: data.interest,
     callbackTime: data.time,
     message: data.message,
