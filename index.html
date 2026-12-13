@@ -173,21 +173,6 @@ h1,h2,h3 {
   letter-spacing:0;
 }
 
-.admin-link {
-  color:var(--gold2);
-  border:1px solid var(--gold);
-  padding:10px 12px;
-  font-size:10px;
-  font-weight:700;
-  letter-spacing:.4px;
-  transition:.2s;
-  white-space:nowrap;
-}
-.admin-link:hover {
-  background:var(--gold);
-  color:#17140d;
-}
-
 .nav-panel {
   display:none;
   position:absolute;
@@ -231,7 +216,7 @@ h1,h2,h3 {
 }
 .nav-panel-grid {
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:25px;
 }
 .nav-column {
@@ -584,58 +569,6 @@ h1,h2,h3 {
   max-width:760px;
 }
 
-/* CONTACT */
-
-.contact { background:#171812; }
-
-.contactgrid {
-  display:grid;
-  grid-template-columns:1fr .9fr;
-  gap:75px;
-}
-
-.contactlist {
-  display:grid;
-  gap:13px;
-  margin-top:28px;
-  font-size:12px;
-  color:#d7d0c1;
-}
-
-.formbox {
-  background:#eae5da;
-  color:#171812;
-  padding:28px;
-  display:grid;
-  gap:14px;
-}
-
-.formbox h3 {
-  font-size:25px;
-  margin:0 0 4px;
-}
-
-.formbox .field { color:#69645a; }
-
-.formbox .field input,
-.formbox .field select,
-.formbox .field textarea {
-  color:#171812;
-}
-
-.formbox .btn { width:100%; }
-
-.formbox .btn:disabled {
-  opacity:.65;
-  cursor:wait;
-}
-
-.smallprint {
-  font-size:9px;
-  color:#7b756a;
-  line-height:1.6;
-}
-
 /* FOOTER AND MODALS */
 
 .footer {
@@ -695,28 +628,12 @@ h1,h2,h3 {
   box-shadow:0 5px 25px #0008;
 }
 
-.toast {
-  position:fixed;
-  bottom:70px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#e9dfc8;
-  color:#16140e;
-  padding:13px 18px;
-  font-size:12px;
-  z-index:60;
-  display:none;
-  max-width:90%;
-  text-align:center;
-}
-
-.toast.show { display:block; }
 
 /* RESPONSIVE */
 
 @media(max-width:850px) {
   .cards { grid-template-columns:repeat(2,1fr); }
-  .projectlayout,.aboutgrid,.contactgrid {
+  .projectlayout,.aboutgrid {
     grid-template-columns:1fr;
     gap:35px;
   }
@@ -733,7 +650,6 @@ h1,h2,h3 {
   .nav-actions { gap:8px; }
   .menu-trigger { padding:10px 11px; gap:8px; }
   .menu-trigger > span:first-child { display:none; }
-  .admin-link { padding:9px 8px; font-size:9px; }
   .langselect { padding:7px 5px; }
 
   .nav-panel {
@@ -827,7 +743,6 @@ h1,h2,h3 {
     <button class="menu-trigger" id="menu" type="button" aria-label="Open website menu" aria-expanded="false" aria-controls="navPanel">
       <span>EXPLORE</span><span class="menu-lines" aria-hidden="true">☰</span>
     </button>
-    <a href="admin.html" class="admin-link">Admin Panel ↗</a>
     <select class="langselect" id="language" aria-label="Language">
       <option value="en">EN</option>
       <option value="hi">हिन्दी</option>
@@ -850,12 +765,6 @@ h1,h2,h3 {
         <span class="nav-kicker">02 / PROJECTS</span>
         <a href="#properties">Featured Projects</a>
         <a href="#properties">Explore All Projects</a>
-      </div>
-      <div class="nav-column">
-        <span class="nav-kicker">03 / GET IN TOUCH</span>
-        <a href="#contact">Contact Us</a>
-        <a href="tel:+918976689855">Call Our Team</a>
-        <a href="https://wa.me/918976689856" target="_blank" rel="noopener">WhatsApp ↗</a>
       </div>
     </div>
     <div class="nav-panel-note">BADLAPUR · AMBERNATH · YOUR PROPERTY. OUR IMPACT.</div>
@@ -885,7 +794,6 @@ h1,h2,h3 {
 
       <div class="actions">
         <a class="btn" href="#properties">Explore Projects ↗</a>
-        <a class="underlink" href="#contact">Talk to an advisor</a>
       </div>
     </div>
   </div>
@@ -1075,9 +983,6 @@ h1,h2,h3 {
       is clear guidance and a smoother property journey.
     </p>
 
-    <a href="#contact" class="btn ghost">
-      Talk to our team ↗
-    </a>
   </div>
 
 </section>
@@ -1113,107 +1018,6 @@ h1,h2,h3 {
   </div>
 </section>
 
-<!-- CONTACT -->
-
-<section class="section contact" id="contact">
-  <div class="wrap contactgrid">
-
-    <div>
-      <div class="eyebrow">LET'S FIND YOUR PLACE</div>
-
-      <h2>
-        Every great move<br>
-        starts with a <em>conversation.</em>
-      </h2>
-
-      <p class="muted">
-        Tell us what you're looking for.
-        Our team will help you take the next step.
-      </p>
-
-      <div class="contactlist">
-        <a href="tel:+918976689855">
-          ☎ &nbsp;8976689855
-        </a>
-
-        <a href="https://wa.me/918976689856" target="_blank" rel="noopener">
-          ◉ &nbsp;WhatsApp: 8976689856
-        </a>
-
-        <a href="mailto:ingalepratik2007@gmail.com">
-          ✉ &nbsp;ingalepratik2007@gmail.com
-        </a>
-
-        <span>
-          ⌖ &nbsp;Varun Heritage, Valavli Naka, Badlapur West
-        </span>
-
-        <span>
-          Instagram · Facebook · YouTube · WhatsApp
-        </span>
-      </div>
-    </div>
-
-    <form class="formbox" id="leadForm">
-
-      <h3>Request a callback</h3>
-
-      <input type="hidden" name="propertyId" id="leadPropertyId">
-
-      <label class="field">
-        YOUR NAME
-        <input required name="name" placeholder="Enter your name">
-      </label>
-
-      <label class="field">
-        MOBILE NUMBER
-        <input required name="phone" type="tel" placeholder="Your mobile number">
-      </label>
-
-      <label class="field">
-        PREFERRED CALLBACK TIME
-        <select name="time">
-          <option>Anytime</option>
-          <option>Morning</option>
-          <option>Afternoon</option>
-          <option>Evening</option>
-        </select>
-      </label>
-
-      <label class="field">
-        PROPERTY INTEREST
-        <select name="interest">
-          <option>Residential property</option>
-          <option>Commercial property</option>
-          <option>Investment opportunity</option>
-          <option>Site visit</option>
-        </select>
-      </label>
-
-      <label class="field">
-        MESSAGE
-        <textarea name="message" rows="2" maxlength="2000"
-          placeholder="Tell us a little about what you need"></textarea>
-      </label>
-
-      <label class="privacy-consent" style="display:flex;align-items:flex-start;gap:9px;font-size:11px;line-height:1.6;color:#514d44">
-        <input required type="checkbox" name="consent" value="yes" style="margin-top:3px;flex-shrink:0">
-        <span>I agree that Impact Realty may use my name and mobile number to respond to this enquiry. Read the <a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:#72551f;text-decoration:underline">Privacy Policy</a>.</span>
-      </label>
-
-      <button class="btn" type="submit">
-        Send enquiry ↗
-      </button>
-
-      <p class="smallprint" id="leadNote">
-        Your details are used to respond to this enquiry. Please do not share passwords, payment details or other sensitive information.
-      </p>
-
-    </form>
-
-  </div>
-</section>
-
 </main>
 
 <!-- FOOTER -->
@@ -1235,13 +1039,9 @@ h1,h2,h3 {
 
 </footer>
 
-<div class="toast" id="toast"></div>
-
 <!-- WEBSITE JAVASCRIPT -->
 
 <script>
-const API_BASE = "https://impact-realty-api.onrender.com";
-
 const $ = id => document.getElementById(id);
 
 $("year").textContent = new Date().getFullYear();
@@ -1277,74 +1077,7 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeWebsiteMenu();
 });
 
-function toast(message) {
-  const element = $("toast");
-  element.textContent = message;
-  element.classList.add("show");
-
-  clearTimeout(toast.timer);
-
-  toast.timer = setTimeout(() => {
-    element.classList.remove("show");
-  }, 3500);
-}
-
-/* CONTACT FORM */
-
-$("leadForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const form = event.currentTarget;
-  const data = Object.fromEntries(new FormData(form));
-
-  const payload = {
-    name: data.name.trim(),
-    phone: data.phone.trim(),
-    interest: data.interest,
-    callbackTime: data.time,
-    message: data.message,
-    consent: data.consent === "yes",
-    ...(data.propertyId ? {propertyId:data.propertyId} : {})
-  };
-
-  const submit = form.querySelector('button[type="submit"]');
-
-  submit.disabled = true;
-  submit.textContent = "Sending...";
-
-  try {
-    const response = await fetch(`${API_BASE}/api/enquiries`, {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(payload)
-    });
-
-    const result = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      throw new Error(result.message || "Could not submit your enquiry.");
-    }
-
-    $("leadNote").textContent =
-      "Thank you. Your enquiry has been received by Impact Realty.";
-
-    form.reset();
-
-    $("leadPropertyId").value = "";
-
-    toast("Your enquiry was sent successfully.");
-
-  } catch (error) {
-    $("leadNote").textContent =
-      "We could not send your enquiry right now. Please contact us on WhatsApp: 8976689856.";
-
-    toast(error.message || "Could not send enquiry. Please try again.");
-
-  } finally {
-    submit.disabled = false;
-    submit.textContent = "Send enquiry ↗";
-  }
-});
+/* Public contact form removed. */
 </script>
 
 <!-- PROJECT LOADER -->
@@ -1383,7 +1116,7 @@ $("leadForm").addEventListener("submit", async event => {
   }, { threshold: 0.14, rootMargin: "0px 0px -7% 0px" });
 
   // Two-column sections: the outer columns travel toward the centre.
-  document.querySelectorAll(".projectlayout, .aboutgrid, .contactgrid").forEach(layout => {
+  document.querySelectorAll(".projectlayout, .aboutgrid").forEach(layout => {
     [...layout.children].forEach((child, index) => {
       addReveal(child, index % 2 === 0 ? "reveal-left" : "reveal-right");
     });

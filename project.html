@@ -85,8 +85,8 @@ h1{font-size:clamp(42px,7vw,70px);margin:12px 0}
 
   <section class="section">
     <div class="empty">
-      Interested in this project?
-      <a class="btn" href="index.html#contact">Contact Impact Realty ↗</a>
+      Explore more Impact Realty projects.
+      <a class="btn" href="index.html#properties">View all projects ↗</a>
     </div>
   </section>
 </main>
@@ -173,7 +173,7 @@ async function loadProject() {
     $("projectStatus").textContent = project.status || "";
     $("aboutTitle").textContent = project.name;
     $("projectDescription").textContent =
-      project.description || "Contact Impact Realty for more information about this project.";
+      project.description || "Project information will be updated as more details become available.";
 
     const cover = safeUrl(project.coverImage);
     if (cover) {
@@ -231,11 +231,10 @@ async function loadProject() {
               <h3>${esc(flat.title)}</h3>
               <p class="muted">${esc(flat.bhk || "")}${flat.area ? " · " + esc(flat.area) : ""}</p>
               <div class="price">${esc(price(flat))}</div>
-              <a class="btn" href="index.html#contact">Enquire about this flat ↗</a>
             </div>
           </article>`;
         }).join("")
-      : '<div class="empty">Flats for this project will be listed here soon. Contact us for availability.</div>';
+      : '<div class="empty">Flat details will appear here when they become available.</div>';
 
   } catch (error) {
     $("projectName").textContent = "Project unavailable";

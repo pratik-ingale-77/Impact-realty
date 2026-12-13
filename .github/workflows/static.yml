@@ -6,6 +6,10 @@ on:
   push:
     branches: ["main"]
 
+  # Validate proposed changes without deploying them.
+  pull_request:
+    branches: ["main"]
+
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
@@ -22,8 +26,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check backend JavaScript syntax
+        run: node --check backend/server.js
+      - name: Validate JSON configuration
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('backend/package.json', 'utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('vercel.json', 'utf8'))"
+      - name: Confirm public enquiry form is absent
+        run: |
+          ! grep -Eq 'leadForm|href="#contact"|wa\.me|mailto:|href="tel:' index.html
+          ! grep -Eq 'index\.html#contact|Enquire about this flat|Contact Impact Realty' project.html
+
   # Single deploy job since we're just deploying
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
