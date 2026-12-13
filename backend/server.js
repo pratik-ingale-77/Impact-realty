@@ -7,6 +7,18 @@ const cors = require("cors");
 const jwt = require("jsonwebtoken");
 
 const app = express();
+app.disable("x-powered-by");
+
+// Baseline security headers for API responses.
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  next();
+});
+
 app.use(cors());
 app.use(express.json({ limit: "2mb" }));
 
@@ -72,7 +84,9 @@ const enquirySchema = new mongoose.Schema({
   },
   visitDate: String,
   callbackTime: String,
-  message: String,
+  message: { type: String, maxlength: 2000 },
+  consentGiven: { type: Boolean, required: true, default: false },
+  consentAt: Date,
   status: { type: String, default: "New" }
 }, { timestamps: true });
 
@@ -396,23 +410,38 @@ app.delete("/api/properties/:id", adminOnly, async (req, res) => {
 // PUBLIC: SEND ENQUIRY
 app.post("/api/enquiries", async (req, res) => {
   try {
-    const { name, phone } = req.body || {};
+    const body = req.body || {};
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+    const message = typeof body.message === "string" ? body.message.trim() : "";
 
-    if (!name || !phone) {
-      return res.status(400).json({
-        message: "Name and phone are required"
-      });
+    if (!name || name.length > 100) {
+      return res.status(400).json({ message: "Enter a valid name (up to 100 characters)." });
+    }
+
+    if (!/^\+?[0-9\s()-]{7,20}$/.test(phone)) {
+      return res.status(400).json({ message: "Enter a valid phone number." });
+    }
+
+    if (message.length > 2000) {
+      return res.status(400).json({ message: "Message must be 2000 characters or fewer." });
+    }
+
+    if (body.consent !== true) {
+      return res.status(400).json({ message: "Please agree to the privacy notice before sending your enquiry." });
     }
 
     const enquiry = await Enquiry.create({
       name,
       phone,
-      email: req.body.email,
-      interest: req.body.interest,
-      propertyId: req.body.propertyId || null,
-      visitDate: req.body.visitDate,
-      callbackTime: req.body.callbackTime,
-      message: req.body.message
+      email: typeof body.email === "string" ? body.email.trim().slice(0, 254) : undefined,
+      interest: typeof body.interest === "string" ? body.interest.trim().slice(0, 100) : undefined,
+      propertyId: body.propertyId || null,
+      visitDate: typeof body.visitDate === "string" ? body.visitDate.slice(0, 40) : undefined,
+      callbackTime: typeof body.callbackTime === "string" ? body.callbackTime.slice(0, 40) : undefined,
+      message,
+      consentGiven: true,
+      consentAt: new Date()
     });
 
     res.status(201).json({
