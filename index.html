@@ -1263,6 +1263,18 @@ $("leadForm").addEventListener("submit", async event => {
     });
   });
 
+  // Project cards are loaded asynchronously from the API, so reveal them when added.
+  document.querySelectorAll(".cards").forEach(grid => {
+    const revealNewCards = () => {
+      [...grid.children].forEach((child, index) => {
+        addReveal(child, index % 2 === 0 ? "reveal-left" : "reveal-right",
+          (index % 3) * 90);
+      });
+    };
+    new MutationObserver(revealNewCards).observe(grid, { childList: true });
+    revealNewCards();
+  });
+
   // Project list items arrive from the right in a gentle stagger.
   document.querySelectorAll(".projectlist a").forEach((item, index) => {
     addReveal(item, "reveal-right", index * 100);
